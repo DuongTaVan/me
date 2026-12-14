@@ -3,817 +3,612 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Duong Ta Van — Fullstack Developer</title>
+<title>Duong Ta Van — AI Agent Engineer & Fullstack Developer</title>
+<meta name="description" content="Duong Ta Van — building AI agents, multi-agent workflows, MCP servers and RAG pipelines on top of a fullstack web foundation." />
+<meta name="theme-color" content="#06070c" />
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Instrument+Serif&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0e0d0c;
-    --bg-2: #15140f;
-    --panel: #181612;
-    --panel-2: #1f1c16;
-    --border: #2a2620;
-    --border-2: #3a342a;
-    --ink: #f1ece1;
-    --ink-2: #c9c2b3;
-    --mute: #76705f;
-    --dim: #4a4538;
-    --amber: #e6a23c;
-    --amber-2: #ffb84d;
-    --pink: #d4738e;
-    --green: #8fb96b;
-    --cyan: #6fb3b8;
-    --violet: #b08dd6;
-    --red: #e07266;
-    --yellow: #d9c275;
-    --paper: #f4ede0;
+    --bg: #06070c;
+    --bg-2: #0a0c14;
+    --panel: #0d1019;
+    --panel-2: #121624;
+    --border: #1a1f30;
+    --border-2: #262d45;
+    --ink: #eef1fa;
+    --ink-2: #aab2ca;
+    --mute: #67708c;
+    --dim: #3c4460;
+    --violet: #8b5cf6;
+    --violet-2: #a78bfa;
+    --cyan: #22d3ee;
+    --cyan-2: #67e8f9;
+    --pink: #f472b6;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --grad: linear-gradient(100deg, #a78bfa 0%, #22d3ee 55%, #34d399 100%);
+    --grad-soft: linear-gradient(100deg, rgba(139,92,246,.18), rgba(34,211,238,.12));
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 80px; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: 'Space Grotesk', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  body {
-    background:
-      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(230,162,60,0.08), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 95% 10%, rgba(212,115,142,0.05), transparent 60%),
-      var(--bg);
-    min-height: 100vh;
-  }
-  /* Grain overlay */
-  body::before {
-    content: "";
+  body { min-height: 100vh; overflow-x: hidden; }
+  ::selection { background: rgba(139,92,246,.45); color: #fff; }
+
+  /* ============ BACKGROUND LAYERS ============ */
+  #neural {
     position: fixed; inset: 0;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");
-    opacity: 0.18;
+    width: 100%; height: 100%;
+    z-index: 0;
     pointer-events: none;
-    mix-blend-mode: overlay;
-    z-index: 100;
+    opacity: .55;
+  }
+  .bg-aurora {
+    position: fixed; inset: -20%;
+    z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(40% 35% at 15% 10%, rgba(139,92,246,.22), transparent 70%),
+      radial-gradient(35% 30% at 90% 20%, rgba(34,211,238,.14), transparent 70%),
+      radial-gradient(40% 35% at 60% 100%, rgba(52,211,153,.08), transparent 70%);
+    filter: blur(10px);
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translate3d(0,0,0) scale(1); }
+    to   { transform: translate3d(-3%,2%,0) scale(1.06); }
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(139,92,246,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139,92,246,.07) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 30%, transparent 80%);
+            mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 30%, transparent 80%);
+  }
+  .page { position: relative; z-index: 1; }
+
+  .grad-text {
+    background: var(--grad);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
   }
 
   /* ============ TOP BAR ============ */
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 18px 32px;
+    padding: 16px 32px;
     border-bottom: 1px solid var(--border);
-    background: rgba(14,13,12,0.6);
-    backdrop-filter: blur(8px);
+    background: rgba(6,7,12,0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     position: sticky; top: 0; z-index: 50;
+    gap: 20px;
   }
-  .brand { display: flex; align-items: center; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); }
-  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); animation: pulse 2s ease-in-out infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.85); } }
-  .nav { display: flex; gap: 28px; font-family: 'JetBrains Mono', monospace; font-size: 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--ink); text-decoration: none; flex-shrink: 0; }
+  .brand b { font-weight: 500; }
+  .brand .tld { color: var(--violet-2); }
+  .orb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--violet), var(--cyan), var(--green), var(--violet));
+    box-shadow: 0 0 16px rgba(139,92,246,.7);
+    animation: spin 6s linear infinite;
+    position: relative;
+  }
+  .orb::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--bg); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .nav { min-width: 0; display: flex; gap: 26px; font-family: 'JetBrains Mono', monospace; font-size: 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .nav::-webkit-scrollbar { display: none; }
-  .nav a { color: var(--mute); text-decoration: none; transition: color 0.25s; position: relative; white-space: nowrap; flex-shrink: 0; padding-bottom: 2px; }
-  .nav a:hover { color: var(--amber); }
+  .nav a { color: var(--mute); text-decoration: none; transition: color .25s; position: relative; white-space: nowrap; flex-shrink: 0; padding-bottom: 2px; }
+  .nav a:hover { color: var(--cyan-2); }
   .nav a.active { color: var(--ink); }
   .nav a.active::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0;
-    bottom: -4px;
-    height: 1.5px;
-    background: var(--amber);
-    border-radius: 1px;
-    box-shadow: 0 0 8px rgba(230,162,60,0.6);
+    content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px;
+    background: var(--grad); border-radius: 1px;
+    box-shadow: 0 0 10px rgba(34,211,238,.6);
   }
-  .nav a::before { content: "// "; color: var(--dim); }
-  .topbar .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mute); }
-  .meta .blink { animation: blink 1.1s steps(2) infinite; }
+  .nav a::before { content: "/"; color: var(--dim); margin-right: 2px; }
+  .topbar .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mute); display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.8); } }
   @keyframes blink { 50% { opacity: 0; } }
+  .top-right { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
+  .lang-switch {
+    display: inline-flex; padding: 3px; gap: 2px;
+    border: 1px solid var(--border-2); border-radius: 999px;
+    background: rgba(13,16,25,.7);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  }
+  .lang-switch button {
+    border: 0; background: transparent; color: var(--mute);
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    font: inherit; letter-spacing: .06em; transition: all .2s;
+  }
+  .lang-switch button:hover { color: var(--ink); }
+  .lang-switch button[aria-pressed="true"] { background: var(--grad); color: #05060a; font-weight: 700; }
 
   /* ============ HERO ============ */
   .hero {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 56px 32px 32px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-    align-items: stretch;
+    max-width: 1400px; margin: 0 auto;
+    padding: 64px 32px 40px;
+    display: grid; grid-template-columns: 1.02fr 1fr;
+    gap: 40px; align-items: stretch;
   }
-  .hero-left { display: flex; flex-direction: column; justify-content: space-between; min-height: 640px; }
-  .eyebrow {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: var(--amber);
-    text-transform: uppercase;
-    display: flex; align-items: center; gap: 10px;
+  .hero-left { display: flex; flex-direction: column; justify-content: space-between; min-height: 660px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(139,92,246,.35);
+    background: rgba(139,92,246,.08);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .04em;
+    color: var(--violet-2);
     margin-bottom: 28px;
   }
-  .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--amber); }
+  .chip .pill { background: var(--grad); color: #05060a; font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 10px; letter-spacing: .08em; }
   h1.title {
-    font-family: 'Instrument Serif', serif;
-    font-weight: 400;
-    font-size: clamp(56px, 7vw, 96px);
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-    margin: 0 0 24px 0;
-    color: var(--ink);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: clamp(52px, 6.6vw, 92px);
+    line-height: .98;
+    letter-spacing: -.035em;
+    margin: 0 0 22px 0;
   }
-  h1.title em { font-style: italic; color: var(--amber); position: relative; }
-  h1.title em::after {
-    content: "";
-    position: absolute; left: 0; right: 0; bottom: 4px;
-    height: 1px; background: var(--amber); opacity: 0.4;
-  }
-  .lede {
-    font-size: 18px; line-height: 1.55;
+  h1.title .serif { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  .typed-row {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(15px, 1.5vw, 19px);
     color: var(--ink-2);
-    max-width: 520px;
-    margin: 0 0 36px 0;
+    margin-bottom: 24px;
+    min-height: 1.6em;
   }
+  .typed-row .pfx { color: var(--mute); }
+  .typed-row #typedWord { color: var(--cyan-2); }
+  .typed-row .caret { display: inline-block; width: 9px; height: 1.1em; background: var(--cyan); vertical-align: text-bottom; margin-left: 2px; animation: blink 1s steps(2) infinite; }
+  .lede { font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 560px; margin: 0 0 36px 0; }
   .lede strong { color: var(--ink); font-weight: 500; }
 
   .vitals {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 28px;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--border); border-radius: 14px;
+    background: rgba(13,16,25,.6);
+    backdrop-filter: blur(6px);
+    margin-bottom: 24px; overflow: hidden;
   }
-  .vital { padding: 18px 0; padding-right: 16px; border-right: 1px solid var(--border); }
-  .vital:last-child { border-right: 0; padding-left: 16px; padding-right: 0; }
-  .vital:nth-child(2) { padding-left: 16px; }
-  .vital .k { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mute); margin-bottom: 8px; }
-  .vital .v { font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: var(--ink); font-weight: 500; }
+  .vital { padding: 16px 18px; border-right: 1px solid var(--border); }
+  .vital:last-child { border-right: 0; }
+  .vital .k { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--mute); margin-bottom: 8px; }
+  .vital .v { font-size: 15px; color: var(--ink); font-weight: 500; }
   .vital .v small { display: block; font-weight: 400; color: var(--ink-2); font-size: 13px; margin-top: 2px; }
 
   .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn {
     display: inline-flex; align-items: center; gap: 10px;
-    padding: 12px 18px;
-    border-radius: 999px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 0.05em;
+    padding: 12px 18px; border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .04em;
     text-decoration: none;
     border: 1px solid var(--border-2);
-    color: var(--ink);
-    background: transparent;
-    transition: all 0.2s;
-    cursor: pointer;
+    color: var(--ink); background: rgba(13,16,25,.6);
+    transition: all .2s; cursor: pointer;
   }
-  .btn:hover { background: var(--panel-2); border-color: var(--amber); color: var(--amber); transform: translateY(-1px); }
-  .btn.primary { background: var(--amber); color: var(--bg); border-color: var(--amber); }
-  .btn.primary:hover { background: var(--amber-2); border-color: var(--amber-2); color: var(--bg); }
+  .btn:hover { border-color: var(--cyan); color: var(--cyan-2); transform: translateY(-1px); box-shadow: 0 0 0 4px rgba(34,211,238,.08); }
+  .btn.primary { background: var(--grad); color: #05060a; border-color: transparent; font-weight: 600; }
+  .btn.primary:hover { color: #05060a; filter: brightness(1.08); box-shadow: 0 10px 30px -10px rgba(139,92,246,.7); }
   .btn svg { width: 14px; height: 14px; }
 
-  /* ============ IDE PANEL ============ */
-  .ide {
-    background: var(--panel);
+  /* ============ AGENT CONSOLE ============ */
+  .console {
+    position: relative;
+    background: rgba(13,16,25,.82);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 18px;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    box-shadow:
-      0 30px 60px -20px rgba(0,0,0,0.5),
-      0 0 0 1px rgba(255,255,255,0.02) inset;
-    min-height: 640px;
+    display: flex; flex-direction: column;
+    min-height: 660px; max-height: 720px;
+    box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.02) inset;
+    backdrop-filter: blur(10px);
   }
-  .ide-titlebar {
-    display: flex; align-items: center;
+  .console::before {
+    content: ""; position: absolute; inset: -1px; border-radius: 18px; padding: 1px;
+    background: linear-gradient(140deg, rgba(139,92,246,.7), rgba(34,211,238,.15) 40%, transparent 60%, rgba(52,211,153,.35));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    pointer-events: none;
+  }
+  .con-head {
+    display: flex; align-items: center; gap: 12px;
     padding: 12px 16px;
-    background: var(--bg-2);
     border-bottom: 1px solid var(--border);
-    gap: 12px;
+    background: rgba(10,12,20,.8);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mute);
   }
   .traffic { display: flex; gap: 7px; }
-  .traffic span { width: 11px; height: 11px; border-radius: 50%; background: var(--border-2); }
+  .traffic span { width: 11px; height: 11px; border-radius: 50%; }
   .traffic span:nth-child(1) { background: #ed6a5e; }
   .traffic span:nth-child(2) { background: #f5bd4f; }
   .traffic span:nth-child(3) { background: #62c554; }
-  .ide-tabs { display: flex; flex: 1; margin-left: 8px; gap: 2px; align-items: stretch; }
-  .ide-tab {
-    padding: 6px 14px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--mute);
-    background: transparent;
-    border-radius: 6px 6px 0 0;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .ide-tab.active { background: var(--panel-2); color: var(--ink); }
-  .ide-tab .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
-  .ide-tab .tab-x { color: var(--dim); margin-left: 4px; }
-  .ide-toolbar {
-    display: flex; align-items: center; gap: 8px;
-    padding: 8px 12px;
-    background: var(--bg-2);
-    border-bottom: 1px solid var(--border);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--mute);
-  }
-  .ide-toolbar .crumb { display: flex; align-items: center; gap: 6px; }
-  .ide-toolbar .crumb span { color: var(--ink-2); }
-  .ide-toolbar .chev { opacity: 0.4; }
-  .ide-toolbar .spacer { flex: 1; }
+  .con-title { color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+  .con-title .model { color: var(--violet-2); border: 1px solid rgba(139,92,246,.35); border-radius: 6px; padding: 2px 7px; font-size: 10px; }
+  .spacer { flex: 1; }
   .run-btn {
     display: inline-flex; align-items: center; gap: 7px;
-    padding: 6px 12px;
-    border-radius: 6px;
-    background: var(--green);
-    color: #0e1607;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    font-weight: 600;
-    border: 0;
-    cursor: pointer;
-    transition: all 0.15s;
+    padding: 6px 12px; border-radius: 8px;
+    background: var(--grad); color: #05060a;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    border: 0; cursor: pointer; transition: all .15s;
   }
   .run-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
-  .run-btn.running { background: var(--amber); }
-  .run-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .run-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 
-  .ide-body {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    flex: 1;
-    min-height: 0;
-  }
-  .code-wrap {
-    display: grid;
-    grid-template-columns: 44px 1fr;
-    background: var(--panel);
-    overflow: hidden;
-    position: relative;
-  }
-  .gutter {
-    background: var(--panel);
-    color: var(--dim);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    text-align: right;
-    padding: 16px 10px 16px 0;
-    user-select: none;
-    line-height: 1.7;
-    border-right: 1px solid var(--border);
-  }
-  .gutter span { display: block; }
-  .code {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    line-height: 1.7;
-    padding: 16px 18px;
-    white-space: pre;
+  .con-body {
+    flex: 1; min-height: 0; overflow: auto;
+    padding: 20px 20px 24px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.7;
     color: var(--ink-2);
-    overflow: auto;
-    position: relative;
-    tab-size: 2;
+    scrollbar-width: thin; scrollbar-color: var(--border-2) transparent;
   }
-  .code .kw { color: var(--violet); }
-  .code .fn { color: var(--amber-2); }
-  .code .str { color: var(--green); }
-  .code .num { color: var(--yellow); }
-  .code .com { color: var(--mute); font-style: italic; }
-  .code .prop { color: var(--cyan); }
-  .code .punct { color: var(--ink-2); }
-  .code .var { color: var(--pink); }
-  .code .glob { color: var(--red); }
-  .cursor {
-    display: inline-block;
-    width: 7px; height: 16px;
-    background: var(--amber);
-    vertical-align: text-bottom;
-    margin-left: 1px;
-    animation: blink 1s steps(2) infinite;
-  }
-
-  /* Terminal output */
-  .terminal-full {
-    background: var(--bg-2);
-    flex: 1;
-    padding: 22px 22px 26px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--ink-2);
-    overflow: auto;
-    line-height: 1.75;
-    min-height: 0;
-  }
-  .terminal {
-    background: var(--bg-2);
+  .con-foot {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 10px 16px;
     border-top: 1px solid var(--border);
-    padding: 14px 18px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--ink-2);
-    max-height: 220px;
-    overflow: auto;
-    line-height: 1.65;
+    background: rgba(10,12,20,.8);
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--mute);
   }
-  .terminal-header {
-    display: flex; align-items: center; gap: 10px;
-    color: var(--mute);
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px dashed var(--border);
+  .con-foot b { color: var(--ink-2); font-weight: 500; }
+  .con-foot .st { display: inline-flex; align-items: center; gap: 6px; }
+  .con-foot .st i { width: 6px; height: 6px; border-radius: 50%; background: var(--mute); display: inline-block; }
+  .con-foot .st.live i { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 1.4s infinite; }
+
+  .msg { margin-bottom: 14px; opacity: 0; animation: rise .35s ease-out forwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .msg-user {
+    background: rgba(139,92,246,.1);
+    border: 1px solid rgba(139,92,246,.28);
+    border-radius: 12px; padding: 10px 14px; color: var(--ink);
   }
-  .terminal-header .lbl-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mute); }
-  .terminal-header .lbl-dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
-  .term-line { opacity: 1; }
-  .term-line.anim { opacity: 0; animation: slideIn 0.3s ease-out forwards; }
-  .term-line .prompt { color: var(--amber); margin-right: 8px; }
-  .term-line .user { color: var(--green); }
-  .term-line .host { color: var(--cyan); }
-  .term-line .path { color: var(--violet); }
-  .term-line .cmd { color: var(--ink); }
-  .term-line .key { color: var(--cyan); }
-  .term-line .val { color: var(--ink); }
-  .term-line .strv { color: var(--green); }
-  .term-line .num { color: var(--yellow); }
-  .term-line .info { color: var(--mute); }
-  .term-line .ok { color: var(--green); }
-  .term-line .warn { color: var(--amber); }
-  .term-line .accent { color: var(--amber); }
-  .term-line .arrow { color: var(--amber); margin-right: 6px; }
-  .term-cursor {
-    display: inline-block;
-    width: 8px; height: 15px;
-    background: var(--amber);
-    vertical-align: text-bottom;
-    margin-left: 2px;
-    animation: blink 1s steps(2) infinite;
+  .msg-user .who { color: var(--violet-2); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .msg-think { color: var(--mute); font-style: italic; padding-left: 14px; border-left: 2px solid var(--border-2); }
+  .msg-think .lbl { font-style: normal; color: var(--pink); margin-right: 6px; }
+  .tool {
+    border: 1px solid var(--border); border-radius: 10px;
+    background: rgba(6,7,12,.6); overflow: hidden;
   }
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateX(-4px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
+  .tool-h { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px dashed var(--border); }
+  .tool-h .ic { color: var(--cyan); }
+  .tool-h .nm { color: var(--cyan-2); }
+  .tool-h .arg { color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tool-h .state { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; flex-shrink: 0; }
+  .tool-h .state.ok { color: var(--green); }
+  .tool-b { padding: 8px 12px; color: var(--ink-2); white-space: pre-wrap; }
+  .tool-b .k { color: var(--cyan); }
+  .tool-b .s { color: var(--green); }
+  .tool-b .n { color: var(--amber); }
+  .tool-b .p { color: var(--mute); }
+  .spinner { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--border-2); border-top-color: var(--cyan); animation: spin .7s linear infinite; }
+  .plan { list-style: none; margin: 0; padding: 0; }
+  .plan li { display: flex; gap: 10px; align-items: baseline; }
+  .plan li .bx { color: var(--dim); }
+  .plan li.done .bx { color: var(--green); }
+  .plan li.done span:last-child { color: var(--ink); }
+  .msg-answer { color: var(--ink); }
+  .msg-answer .tag-a { color: var(--green); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .msg-answer em { color: var(--cyan-2); font-style: normal; }
+  .cursor { display: inline-block; width: 8px; height: 14px; background: var(--cyan); vertical-align: text-bottom; margin-left: 2px; animation: blink 1s steps(2) infinite; }
 
   /* ============ SECTIONS ============ */
-  section { max-width: 1400px; margin: 0 auto; padding: 80px 32px; }
+  section { max-width: 1400px; margin: 0 auto; padding: 88px 32px; }
   .sec-head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 48px; gap: 24px; flex-wrap: wrap; }
   .sec-idx {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: var(--amber);
-    text-transform: uppercase;
-    display: flex; align-items: center; gap: 10px;
-    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .2em;
+    color: var(--cyan); text-transform: uppercase;
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
   }
-  .sec-idx::before { content: ""; width: 22px; height: 1px; background: var(--amber); }
+  .sec-idx::before { content: ""; width: 22px; height: 1px; background: var(--grad); }
   h2.sec-title {
-    font-family: 'Instrument Serif', serif;
-    font-weight: 400;
-    font-size: clamp(36px, 4.5vw, 56px);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    margin: 0;
-    color: var(--ink);
+    font-weight: 600; font-size: clamp(34px, 4.4vw, 58px);
+    line-height: 1.02; letter-spacing: -.03em; margin: 0; color: var(--ink);
   }
-  h2.sec-title em { font-style: italic; color: var(--amber); }
-  .sec-sub { color: var(--ink-2); max-width: 420px; font-size: 15px; line-height: 1.55; }
+  h2.sec-title .serif { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+  .sec-sub { color: var(--ink-2); max-width: 440px; font-size: 15px; line-height: 1.6; margin: 0; }
 
-  /* Education timeline */
-  .edu {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 48px;
-    align-items: start;
-    padding: 32px 0;
-    border-top: 1px solid var(--border);
+  /* ===== Agent loop diagram ===== */
+  .loop-wrap {
+    display: grid; grid-template-columns: 1fr 1.25fr; gap: 32px; align-items: center;
+    margin-bottom: 40px;
   }
-  .edu .yr {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--amber);
-    letter-spacing: 0.05em;
+  .loop-card {
+    border: 1px solid var(--border); border-radius: 18px;
+    background: rgba(13,16,25,.65); backdrop-filter: blur(6px);
+    padding: 20px; position: relative;
   }
-  .edu .yr small { display: block; color: var(--mute); margin-top: 6px; font-size: 11px; }
-  .edu-card {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-  }
-  .edu-card h3 {
-    font-family: 'Instrument Serif', serif;
-    font-weight: 400;
-    font-size: 32px;
-    line-height: 1.1;
-    margin: 0 0 8px 0;
-    color: var(--ink);
-  }
-  .edu-card p { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin: 0; }
-  .edu-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--border-2);
-    color: var(--ink-2);
-    background: var(--panel);
-    letter-spacing: 0.04em;
-  }
+  .loop-card svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+  .loop-node rect { fill: var(--panel-2); stroke: var(--border-2); stroke-width: 1; transition: all .4s; }
+  .loop-node text { font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: var(--ink-2); transition: fill .4s; }
+  .loop-node text.sub { font-size: 9.5px; fill: var(--mute); }
+  .loop-node.on rect { stroke: var(--cyan); fill: rgba(34,211,238,.1); }
+  .loop-node.on text { fill: var(--ink); }
+  .loop-path { fill: none; stroke: var(--border-2); stroke-width: 1.2; stroke-dasharray: 4 5; }
+  .loop-flow { fill: none; stroke: url(#flowGrad); stroke-width: 2; stroke-dasharray: 40 400; animation: flow 4s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -440; } }
+  .loop-core circle.c1 { fill: url(#coreGrad); }
+  .loop-core text { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; fill: #05060a; }
+  .loop-core .ring { fill: none; stroke: rgba(139,92,246,.5); stroke-width: 1; animation: ringPulse 3s ease-out infinite; transform-origin: 300px 190px; }
+  @keyframes ringPulse { from { transform: scale(.8); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+  .loop-copy h3 { font-size: 26px; font-weight: 500; letter-spacing: -.02em; margin: 0 0 14px; }
+  .loop-copy p { color: var(--ink-2); line-height: 1.65; font-size: 15px; margin: 0 0 16px; }
+  .loop-copy ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .loop-copy li { display: flex; gap: 12px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+  .loop-copy li b { font-family: 'JetBrains Mono', monospace; font-weight: 500; color: var(--cyan-2); font-size: 12px; min-width: 74px; padding-top: 2px; }
 
-  /* Experience */
-  .exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  .exp-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 28px;
+  /* ===== Agentic skill cards ===== */
+  .skill-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .skill {
     position: relative;
+    border: 1px solid var(--border); border-radius: 16px;
+    background: rgba(13,16,25,.7);
+    padding: 22px 20px 20px;
     overflow: hidden;
-    transition: all 0.3s;
+    transition: transform .3s, border-color .3s;
+    --mx: 50%; --my: 50%;
+  }
+  .skill::before {
+    content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(260px circle at var(--mx) var(--my), rgba(139,92,246,.18), transparent 60%);
+    pointer-events: none;
+  }
+  .skill:hover { transform: translateY(-4px); border-color: rgba(139,92,246,.45); }
+  .skill:hover::before { opacity: 1; }
+  .skill .ic {
+    width: 40px; height: 40px; border-radius: 11px;
+    display: grid; place-items: center;
+    background: var(--grad-soft); border: 1px solid rgba(139,92,246,.3);
+    color: var(--cyan-2); margin-bottom: 18px;
+  }
+  .skill .ic svg { width: 20px; height: 20px; }
+  .skill .idx { position: absolute; top: 20px; right: 18px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--dim); }
+  .skill h3 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 8px; color: var(--ink); }
+  .skill p { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); margin: 0 0 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--border-2); color: var(--ink-2);
+    background: rgba(6,7,12,.6); letter-spacing: .03em;
+  }
+  .skill .tag { border-color: rgba(34,211,238,.2); }
+
+  /* ===== Framework marquee ===== */
+  .marquee {
+    margin-top: 36px;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    overflow: hidden; position: relative;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .marquee-track { display: flex; gap: 44px; padding: 18px 0; width: max-content; animation: scrollX 38s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  .marquee-track span { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--ink-2); white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; }
+  .marquee-track span::before { content: "◆"; font-size: 8px; color: var(--violet-2); }
+  @keyframes scrollX { to { transform: translateX(-50%); } }
+
+  /* ===== Education ===== */
+  .edu {
+    display: grid; grid-template-columns: 1fr 2fr; gap: 48px; align-items: start;
+    padding: 32px; border: 1px solid var(--border); border-radius: 18px;
+    background: rgba(13,16,25,.6);
+  }
+  .edu .yr { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--cyan-2); letter-spacing: .05em; }
+  .edu .yr small { display: block; color: var(--mute); margin-top: 6px; font-size: 11px; }
+  .edu-card { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .edu-card h3 { font-weight: 500; font-size: 28px; letter-spacing: -.02em; line-height: 1.15; margin: 0 0 10px; }
+  .edu-card p { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin: 0; }
+  .edu-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .label-mono { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--mute); letter-spacing: .1em; }
+
+  /* ===== Experience ===== */
+  .exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .exp-card {
+    background: rgba(13,16,25,.7); border: 1px solid var(--border); border-radius: 18px;
+    padding: 28px; position: relative; overflow: hidden; transition: all .3s;
   }
   .exp-card:hover { border-color: var(--border-2); transform: translateY(-3px); }
-  .exp-card::before {
-    content: "";
-    position: absolute; top: 0; left: 0; right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--amber), transparent);
-  }
+  .exp-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--grad); opacity: .8; }
   .exp-card .status {
     display: inline-flex; align-items: center; gap: 6px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--border-2);
-    color: var(--mute);
-    margin-bottom: 24px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-2); color: var(--mute);
+    margin-bottom: 22px;
   }
-  .exp-card .status.current { color: var(--green); border-color: rgba(143,185,107,0.3); }
-  .exp-card .status.current .ldot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s ease-in-out infinite; }
   .exp-card .status .ldot { width: 6px; height: 6px; border-radius: 50%; background: var(--mute); }
-  .exp-card h3 {
-    font-family: 'Instrument Serif', serif;
-    font-weight: 400;
-    font-size: 30px;
-    line-height: 1.1;
-    margin: 0 0 6px 0;
-    color: var(--ink);
-  }
-  .exp-card .co {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--amber);
-    margin-bottom: 18px;
-  }
-  .exp-card .range {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--mute);
-    letter-spacing: 0.05em;
-  }
-  .exp-card p {
-    font-size: 14px; line-height: 1.6;
-    color: var(--ink-2);
-    margin: 16px 0 18px 0;
-  }
+  .exp-card .status.current { color: var(--green); border-color: rgba(52,211,153,.3); }
+  .exp-card .status.current .ldot { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s ease-in-out infinite; }
+  .exp-card h3 { font-weight: 500; font-size: 28px; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 6px; }
+  .exp-card .co { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--violet-2); margin-bottom: 16px; }
+  .exp-card p { font-size: 14px; line-height: 1.65; color: var(--ink-2); margin: 0 0 16px; }
+  .exp-card .chips { margin-bottom: 18px; }
+  .exp-card .range { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mute); }
   .exp-card .num-big {
-    position: absolute;
-    top: 18px; right: 24px;
-    font-family: 'Instrument Serif', serif;
-    font-style: italic;
-    font-size: 70px;
-    color: var(--border-2);
-    line-height: 1;
+    position: absolute; top: 16px; right: 24px;
+    font-family: 'Instrument Serif', serif; font-style: italic; font-size: 70px; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1px var(--border-2);
   }
 
-  /* Tech */
-  .tech-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; }
-  .tech-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 0;
-    border-top: 1px solid var(--border);
-    border-left: 1px solid var(--border);
-    margin-top: 48px;
+  /* ===== Stack ===== */
+  .stack-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .stack-col {
+    border: 1px solid var(--border); border-radius: 16px;
+    background: rgba(13,16,25,.6); padding: 20px;
   }
-  .tech-cell {
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 28px 22px;
-    position: relative;
-    min-height: 140px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    transition: all 0.25s;
-    cursor: default;
+  .stack-col.ai { border-color: rgba(139,92,246,.4); background: linear-gradient(180deg, rgba(139,92,246,.1), rgba(13,16,25,.6) 60%); }
+  .stack-col h4 {
+    font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--mute); margin: 0 0 16px; display: flex; align-items: center; gap: 8px;
   }
-  .tech-cell:hover { background: var(--panel); }
-  .tech-cell:hover .tech-num { color: var(--amber); }
-  .tech-cell.ai .tech-tag { color: var(--amber); }
-  .tech-cell.ai::after {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--amber), transparent 70%);
-    opacity: 0.6;
+  .stack-col.ai h4 { color: var(--violet-2); }
+  .stack-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .stack-col li {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 0; border-bottom: 1px dashed var(--border);
+    font-size: 15px; color: var(--ink);
   }
-  .tech-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--dim);
-    letter-spacing: 0.05em;
-    transition: color 0.2s;
-  }
-  .tech-name {
-    font-family: 'Instrument Serif', serif;
-    font-size: 24px;
-    line-height: 1.05;
-    color: var(--ink);
-  }
-  .tech-tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    color: var(--mute);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
+  .stack-col li:last-child { border-bottom: 0; }
+  .stack-col li small { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
 
-  /* Contact */
-  .contact {
-    border-top: 1px solid var(--border);
-    padding: 100px 32px;
-    text-align: center;
-  }
-  .contact-inner { max-width: 900px; margin: 0 auto; }
-  .contact h2 {
-    font-family: 'Instrument Serif', serif;
-    font-weight: 400;
-    font-size: clamp(56px, 8vw, 110px);
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-    margin: 0 0 12px 0;
-  }
-  .contact h2 em { font-style: italic; color: var(--amber); }
-  .contact p { color: var(--ink-2); font-size: 17px; line-height: 1.6; max-width: 520px; margin: 0 auto 32px; }
+  /* ===== Contact ===== */
+  .contact { text-align: center; padding: 110px 32px; }
+  .contact-inner { max-width: 920px; margin: 0 auto; }
+  .contact .sec-idx { justify-content: center; }
+  .contact h2 { font-weight: 600; font-size: clamp(52px, 7.6vw, 104px); line-height: .98; letter-spacing: -.04em; margin: 0 0 18px; }
+  .contact h2 .serif { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+  .contact p { color: var(--ink-2); font-size: 17px; line-height: 1.6; max-width: 560px; margin: 0 auto 32px; }
   .contact-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  .mailpill {
-    display: inline-flex; align-items: center; gap: 12px;
-    padding: 14px 22px;
-    border-radius: 999px;
-    background: var(--panel);
-    border: 1px solid var(--border-2);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--ink);
-    text-decoration: none;
-    transition: all 0.2s;
-  }
-  .mailpill:hover { border-color: var(--amber); background: var(--panel-2); }
-  .mailpill .at { color: var(--amber); }
 
-  /* Footer */
   footer {
     border-top: 1px solid var(--border);
     padding: 24px 32px;
-    display: flex; align-items: center; justify-content: space-between;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--mute);
-    flex-wrap: wrap;
-    gap: 12px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mute);
   }
-  footer .marquee {
-    display: flex; gap: 32px; align-items: center;
-  }
-  footer .marquee span { display: inline-flex; align-items: center; gap: 8px; }
-  footer .marquee i {
-    font-style: normal;
-    width: 4px; height: 4px;
-    border-radius: 50%;
-    background: var(--amber);
-    display: inline-block;
-  }
+  footer .meta-row { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  footer .meta-row span { display: inline-flex; align-items: center; gap: 8px; }
+  footer .meta-row i { width: 4px; height: 4px; border-radius: 50%; background: var(--cyan); display: inline-block; }
 
   /* ============ SCROLL REVEAL ============ */
-  .reveal {
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: opacity, transform;
-  }
-  .reveal.in {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .reveal-left { transform: translateX(-50px); }
-  .reveal-left.in { transform: translateX(0); }
-  .reveal-right { transform: translateX(50px); }
-  .reveal-right.in { transform: translateX(0); }
-  .reveal-fade { transform: none; }
-  .reveal-stagger > * {
-    opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .reveal-stagger.in > * {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .reveal-stagger.in > *:nth-child(1) { transition-delay: 0ms; }
+  .reveal { opacity: 0; transform: translateY(36px); transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal-stagger > * { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+  .reveal-stagger.in > * { opacity: 1; transform: none; }
   .reveal-stagger.in > *:nth-child(2) { transition-delay: 60ms; }
   .reveal-stagger.in > *:nth-child(3) { transition-delay: 120ms; }
   .reveal-stagger.in > *:nth-child(4) { transition-delay: 180ms; }
   .reveal-stagger.in > *:nth-child(5) { transition-delay: 240ms; }
   .reveal-stagger.in > *:nth-child(6) { transition-delay: 300ms; }
   .reveal-stagger.in > *:nth-child(7) { transition-delay: 360ms; }
-  .reveal-stagger.in > *:nth-child(8) { transition-delay: 420ms; }
-  .reveal-stagger.in > *:nth-child(9) { transition-delay: 480ms; }
-  .reveal-stagger.in > *:nth-child(10) { transition-delay: 540ms; }
-  .reveal-stagger.in > *:nth-child(n+11) { transition-delay: 600ms; }
+  .reveal-stagger.in > *:nth-child(n+8) { transition-delay: 420ms; }
 
   /* ============ RESPONSIVE ============ */
-  /* Laptop ≤ 1280px — tighten paddings, scale grid */
   @media (max-width: 1280px) {
-    .hero { padding: 40px 28px 28px; gap: 24px; }
-    .hero-left { min-height: 580px; }
-    .ide { min-height: 580px; }
-    section { padding: 72px 28px; }
-    .tech-grid { grid-template-columns: repeat(4, 1fr); }
-    .topbar { padding: 16px 24px; }
-    .nav { gap: 22px; }
+    .hero { padding: 48px 28px 28px; gap: 28px; }
+    .hero-left, .console { min-height: 600px; }
+    section { padding: 76px 28px; }
+    .skill-grid { grid-template-columns: repeat(3, 1fr); }
+    .topbar { padding: 14px 24px; }
+    .nav { gap: 20px; }
   }
-
-  /* iPad landscape / small laptop ≤ 1024px — stack hero, tighter grids */
   @media (max-width: 1024px) {
-    .hero { grid-template-columns: 1fr; padding: 36px 24px 24px; }
-    .hero-left { min-height: auto; }
-    .ide { min-height: 540px; }
-    h1.title { font-size: clamp(52px, 8vw, 80px); }
-    .lede { font-size: 16px; max-width: 100%; }
-    .tech-grid { grid-template-columns: repeat(3, 1fr); }
-    .tech-intro { gap: 32px; }
+    .hero { grid-template-columns: 1fr; padding: 40px 24px 24px; }
+    .hero-left { min-height: auto; gap: 32px; }
+    .console { min-height: 560px; }
+    .loop-wrap { grid-template-columns: 1fr; }
+    .skill-grid { grid-template-columns: repeat(2, 1fr); }
+    .stack-grid { grid-template-columns: repeat(2, 1fr); }
     .edu { grid-template-columns: 1fr; gap: 20px; }
-    .edu .yr { font-size: 12px; }
-    .topbar .meta { font-size: 10px; }
+    .topbar .meta { display: none; }
     section { padding: 64px 24px; }
-    .contact { padding: 80px 24px; }
   }
-
-  /* iPad portrait / tablet ≤ 768px */
   @media (max-width: 768px) {
     .topbar { padding: 12px 14px; gap: 12px; }
     .brand { font-size: 12px; }
-    .topbar .meta { display: none; }
-    .nav { gap: 14px; font-size: 11px; flex: 1; justify-content: flex-end; max-width: calc(100vw - 60px); }
+    .nav { gap: 14px; font-size: 11px; }
     .nav a::before { content: ""; margin: 0; }
-    .nav a { padding: 4px 0; }
-    .hero { padding: 28px 18px 20px; gap: 20px; }
-    .hero-left { gap: 28px; }
-    .eyebrow { font-size: 10px; margin-bottom: 20px; }
+    .hero { padding: 28px 18px 20px; gap: 24px; }
     h1.title { font-size: clamp(44px, 11vw, 64px); }
-    .lede { font-size: 15px; margin-bottom: 28px; }
+    .lede { font-size: 15.5px; margin-bottom: 28px; }
     .vitals { grid-template-columns: 1fr; }
-    .vital { border-right: 0; border-bottom: 1px solid var(--border); padding: 14px 0 !important; }
+    .vital { border-right: 0; border-bottom: 1px solid var(--border); }
     .vital:last-child { border-bottom: 0; }
-    .vital:nth-child(2), .vital:last-child { padding-left: 0 !important; padding-right: 0 !important; }
-    .ide { min-height: 460px; border-radius: 12px; }
-    .ide-tabs { font-size: 10px; }
-    .ide-tab { padding: 6px 10px; }
-    .terminal-full { font-size: 12px; padding: 16px 14px 20px; line-height: 1.7; }
-    .ide-toolbar .crumb { font-size: 10px; }
+    .console { min-height: 500px; max-height: 600px; border-radius: 14px; }
+    .con-body { font-size: 11.5px; padding: 16px 14px 20px; }
+    .con-title .model { display: none; }
     section { padding: 56px 18px; }
-    h2.sec-title { font-size: clamp(30px, 6vw, 44px); }
-    .sec-head { margin-bottom: 36px; gap: 16px; }
-    .sec-sub { font-size: 14px; }
-    .edu-card { grid-template-columns: 1fr; gap: 16px; }
-    .edu-card h3 { font-size: 26px; }
-    .exp-grid { grid-template-columns: 1fr; gap: 18px; }
-    .exp-card { padding: 24px; }
-    .exp-card h3 { font-size: 26px; }
-    .exp-card .num-big { font-size: 52px; top: 14px; right: 18px; }
-    .tech-grid { grid-template-columns: repeat(2, 1fr); }
-    .tech-intro { grid-template-columns: 1fr; gap: 24px; }
-    .tech-cell { padding: 22px 16px; min-height: 120px; }
-    .tech-name { font-size: 20px; }
-    .contact { padding: 64px 18px; }
-    .contact h2 { font-size: clamp(44px, 12vw, 80px); }
-    .contact p { font-size: 15px; }
-    .mailpill { font-size: 12px; padding: 12px 18px; }
-    footer { padding: 20px 18px; flex-direction: column; align-items: flex-start; gap: 14px; }
-    footer .marquee { flex-wrap: wrap; gap: 16px; font-size: 10px; }
+    .sec-head { margin-bottom: 32px; }
+    .skill-grid, .exp-grid, .stack-grid, .edu-card { grid-template-columns: 1fr; }
+    .edu { padding: 22px; }
+    .exp-card { padding: 22px; }
+    .exp-card .num-big { font-size: 50px; }
+    .contact { padding: 72px 18px; }
+    footer { padding: 20px 18px; flex-direction: column; align-items: flex-start; }
   }
-
-  /* Mobile ≤ 480px */
   @media (max-width: 480px) {
-    .topbar { padding: 10px 12px; }
     .nav { gap: 10px; font-size: 10.5px; }
-    .nav a { letter-spacing: 0; }
     .hero { padding: 22px 14px 16px; }
-    h1.title { font-size: clamp(40px, 13vw, 56px); line-height: 1; }
-    .cta-row .btn { font-size: 11px; padding: 11px 14px; flex: 1 1 100%; justify-content: center; }
-    .cta-row .btn.primary { flex-basis: auto; }
-    .ide { min-height: 420px; }
-    .ide-tabs .ide-tab { padding: 5px 8px; font-size: 10px; }
-    .ide-tab .tab-x { display: none; }
-    .terminal-full { font-size: 11.5px; padding: 14px 12px 18px; }
-    .ide-toolbar { padding: 7px 10px; }
-    .ide-toolbar .crumb { gap: 4px; }
-    .run-btn { padding: 5px 10px; font-size: 10px; }
+    .cta-row .btn { flex: 1 1 100%; justify-content: center; }
+    .con-foot { gap: 10px; }
+    .tool-h .arg { display: none; }
     section { padding: 48px 14px; }
-    h2.sec-title { font-size: clamp(28px, 7vw, 38px); }
-    .sec-idx { font-size: 10px; }
-    .edu { padding: 24px 0; }
-    .edu .yr small { font-size: 10px; }
-    .exp-card { padding: 20px; }
-    .exp-card h3 { font-size: 22px; }
-    .exp-card .num-big { font-size: 42px; }
-    .tech-cell { padding: 18px 14px; min-height: 110px; }
-    .tech-name { font-size: 18px; }
-    .tech-tag { font-size: 9px; }
-    .contact { padding: 56px 14px; }
-    .contact h2 { font-size: clamp(38px, 13vw, 60px); }
-    .contact-row { gap: 8px; }
-    .mailpill { width: 100%; justify-content: center; box-sizing: border-box; }
-    .contact-row .btn { font-size: 11px; padding: 11px 14px; flex: 1 1 calc(50% - 4px); justify-content: center; }
+    .contact-row .btn { flex: 1 1 calc(50% - 6px); justify-content: center; }
   }
-
-  /* Reduce motion preferences */
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
 </style>
 </head>
 <body>
 
-<template id="__bundler_thumbnail" data-bg-color="#0e0d0c">
-  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
-    <rect width="1200" height="800" fill="#0e0d0c"/>
-    <!-- Terminal window -->
-    <rect x="220" y="180" width="760" height="440" rx="20" fill="#181612" stroke="#2a2620" stroke-width="2"/>
-    <!-- Title bar -->
-    <rect x="220" y="180" width="760" height="46" rx="20" fill="#15140f"/>
-    <rect x="220" y="210" width="760" height="16" fill="#15140f"/>
-    <circle cx="252" cy="203" r="7" fill="#ed6a5e"/>
-    <circle cx="278" cy="203" r="7" fill="#f5bd4f"/>
-    <circle cx="304" cy="203" r="7" fill="#62c554"/>
-    <!-- Prompt -->
-    <text x="260" y="290" font-family="monospace" font-size="22" fill="#e6a23c">$</text>
-    <text x="288" y="290" font-family="monospace" font-size="22" fill="#f1ece1">whoami</text>
-    <text x="260" y="330" font-family="monospace" font-size="22" fill="#8fb96b">duong-ta-van</text>
-    <text x="260" y="395" font-family="monospace" font-size="22" fill="#e6a23c">$</text>
-    <text x="288" y="395" font-family="monospace" font-size="22" fill="#f1ece1">./introduce.sh</text>
-    <text x="260" y="445" font-family="monospace" font-size="22" fill="#e6a23c">👋</text>
-    <text x="300" y="445" font-family="monospace" font-size="22" fill="#f1ece1">Hi, I'm Duong Ta Van —</text>
-    <text x="300" y="478" font-family="monospace" font-size="22" fill="#f1ece1">Fullstack Web Developer.</text>
-    <!-- Cursor -->
-    <rect x="260" y="525" width="14" height="26" fill="#e6a23c">
-      <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/>
-    </rect>
-  </svg>
-</template>
+<canvas id="neural" aria-hidden="true"></canvas>
+<div class="bg-aurora" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
 
-<div class="topbar">
-  <div class="brand"></div>
+<div class="page">
+
+<header class="topbar">
+  <a class="brand" href="#">
+    <span class="orb" aria-hidden="true"></span>
+    <span><b>duong</b><span class="tld">.agent</span></span>
+  </a>
   <nav class="nav">
-    <a href="#about">about</a>
-    <a href="#education">education</a>
-    <a href="#experience">experience</a>
-    <a href="#tech">stack</a>
-    <a href="#contact">contact</a>
+    <a href="#about" data-i18n="nav.about">about</a>
+    <a href="#agentic" data-i18n="nav.agentic">agentic</a>
+    <a href="#experience" data-i18n="nav.experience">experience</a>
+    <a href="#tech" data-i18n="nav.stack">stack</a>
+    <a href="#education" data-i18n="nav.education">education</a>
+    <a href="#contact" data-i18n="nav.contact">contact</a>
   </nav>
-  <div class="meta">
-    Hanoi, VN&nbsp;&nbsp;·&nbsp;&nbsp;<span id="clock">--:--:--</span><span class="blink">_</span>
+  <div class="top-right">
+    <div class="meta">
+      <span class="live-dot"></span><span data-i18n="top.status">agent online · Hanoi</span> · <span id="clock">--:--:--</span>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="vi" aria-pressed="false">VI</button>
+    </div>
   </div>
-</div>
+</header>
 
 <!-- ========= HERO ========= -->
-<div class="hero">
+<div class="hero" id="about">
   <div class="hero-left">
     <div>
-      <div class="eyebrow">Fullstack Web Developer · est. 2020</div>
-      <h1 class="title">Hello,<br/>I'm Duong<br/><em>Ta Van.</em></h1>
-      <p class="lede">
-        I turn ideas into elegant, performant interfaces.
-        <strong>Open-source enthusiast,</strong> architecture-minded,
-        and quietly obsessed with code quality and the small details users feel but can't name.
+      <div class="chip"><span class="pill">AI</span><span data-i18n="hero.chip">Agentic Systems · Fullstack · since 2020</span></div>
+      <h1 class="title" data-i18n-html="hero.title">Hi, I'm Duong.<br/>I build <span class="grad-text">AI agents</span><br/><span class="serif">that ship work.</span></h1>
+      <div class="typed-row" aria-live="polite">
+        <span class="pfx" data-i18n="hero.typedPrefix">&gt; currently building </span><span id="typedWord">multi-agent workflows</span><span class="caret"></span>
+      </div>
+      <p class="lede" data-i18n-html="hero.lede">
+        Fullstack developer turned <strong>AI agent engineer</strong>. I design agents that plan, call tools,
+        remember context and hand work back with evidence — wired into real products through
+        <strong>MCP servers, RAG pipelines and automation</strong>, on top of six years of web engineering.
       </p>
     </div>
 
     <div>
       <div class="vitals">
         <div class="vital">
-          <div class="k">based in</div>
-          <div class="v">Ha Dong<small>Ha Noi, Viet Nam</small></div>
+          <div class="k" data-i18n="vital.basedK">based in</div>
+          <div class="v" data-i18n-html="vital.basedV">Ha Dong<small>Ha Noi, Viet Nam</small></div>
         </div>
         <div class="vital">
-          <div class="k">role</div>
-          <div class="v">Project Manager<small>at Riki Viet Nam</small></div>
+          <div class="k" data-i18n="vital.roleK">role</div>
+          <div class="v" data-i18n-html="vital.roleV">Project Manager<small>at Riki Viet Nam</small></div>
         </div>
         <div class="vital">
-          <div class="k">since</div>
-          <div class="v">2020<small>building on the web</small></div>
+          <div class="k" data-i18n="vital.focusK">focus</div>
+          <div class="v">Agentic AI<small>agents · MCP · RAG</small></div>
         </div>
       </div>
 
@@ -824,7 +619,7 @@
         </a>
         <a class="btn" href="https://github.com/DuongTaVan" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.16c-3.2.7-3.87-1.37-3.87-1.37-.52-1.34-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.77 2.7 1.26 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.3-.51-1.47.11-3.07 0 0 .96-.31 3.15 1.18a10.94 10.94 0 015.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.6.23 2.77.11 3.07.73.8 1.18 1.83 1.18 3.09 0 4.42-2.7 5.4-5.27 5.69.41.36.78 1.05.78 2.12v3.15c0 .31.21.67.8.56C20.21 21.38 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
-          github.com/DuongTaVan
+          GitHub
         </a>
         <a class="btn" href="https://www.linkedin.com/in/duong-ta-van-1b539637b" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 0H5C2.24 0 0 2.24 0 5v14c0 2.76 2.24 5 5 5h14c2.76 0 5-2.24 5-5V5c0-2.76-2.24-5-5-5zM8 19H5V8h3v11zM6.5 6.73c-.97 0-1.75-.79-1.75-1.76s.78-1.76 1.75-1.76 1.75.79 1.75 1.76-.78 1.76-1.75 1.76zM20 19h-3v-5.6c0-1.34-.48-2.25-1.68-2.25-.92 0-1.46.62-1.7 1.21-.09.21-.11.5-.11.79V19h-3V8h3v1.27c.4-.62 1.11-1.5 2.71-1.5 1.98 0 3.46 1.29 3.46 4.06V19z"/></svg>
@@ -834,53 +629,155 @@
     </div>
   </div>
 
-  <!-- ========= TERMINAL ========= -->
-  <div class="ide" id="about">
-    <div class="ide-titlebar">
+  <!-- ========= AGENT CONSOLE ========= -->
+  <div class="console" aria-label="Agent run demo">
+    <div class="con-head">
       <div class="traffic"><span></span><span></span><span></span></div>
-      <div class="ide-tabs">
-        <div class="ide-tab active"><span class="dot"></span>~ — zsh — introduce<span class="tab-x">×</span></div>
-      </div>
-    </div>
-    <div class="ide-toolbar">
-      <div class="crumb">
-        <span class="lbl-dot" id="termDot"></span>
-        <span style="color:var(--ink-2);margin-left:6px;">duong@macbook</span><span class="chev">:</span><span style="color:var(--amber);">~</span><span class="chev">$</span>
-      </div>
+      <div class="con-title">agent://introduce-duong <span class="model">claude · agent-sdk</span></div>
       <div class="spacer"></div>
-      <button class="run-btn" id="runBtn">
+      <button class="run-btn" id="runBtn" type="button">
         <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M2 1l7 4-7 4z"/></svg>
-        <span id="runLbl">Run</span>
+        <span id="runLbl">Run agent</span>
       </button>
     </div>
-    <div class="terminal-full" id="terminal">
-      <div id="termBody"></div>
+    <div class="con-body" id="conBody"></div>
+    <div class="con-foot">
+      <span class="st" id="conState"><i></i><b id="conStateLbl">idle</b></span>
+      <span><span data-i18n="con.steps">steps</span> <b id="mSteps">0</b></span>
+      <span><span data-i18n="con.tools">tool calls</span> <b id="mTools">0</b></span>
+      <span>tokens <b id="mTokens">0</b></span>
+      <span><span data-i18n="con.latency">latency</span> <b id="mTime">0.0s</b></span>
     </div>
   </div>
 </div>
+
+<!-- ========= AGENTIC AI ========= -->
+<section id="agentic" class="reveal">
+  <div class="sec-head">
+    <div>
+      <div class="sec-idx">01 — Agentic AI</div>
+      <h2 class="sec-title" data-i18n-html="agentic.title">Agents that <span class="serif grad-text">reason, act</span><br/>and close the loop.</h2>
+    </div>
+    <p class="sec-sub" data-i18n="agentic.sub">Not chatbots — systems. I build agents with clear tools, scoped memory, evals and guardrails, then plug them into the workflows a team actually runs every day.</p>
+  </div>
+
+  <div class="loop-wrap">
+    <div class="loop-card">
+      <svg viewBox="0 0 600 380" role="img" aria-label="Agent loop: perceive, plan, act, observe, remember">
+        <defs>
+          <linearGradient id="flowGrad" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#a78bfa" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#22d3ee"/>
+            <stop offset="1" stop-color="#34d399"/>
+          </linearGradient>
+          <radialGradient id="coreGrad" cx=".35" cy=".3" r=".9">
+            <stop offset="0" stop-color="#c4b5fd"/>
+            <stop offset=".55" stop-color="#22d3ee"/>
+            <stop offset="1" stop-color="#34d399"/>
+          </radialGradient>
+        </defs>
+        <ellipse class="loop-path" cx="300" cy="190" rx="220" ry="140"/>
+        <ellipse class="loop-flow" cx="300" cy="190" rx="220" ry="140"/>
+        <g class="loop-core">
+          <circle class="ring" cx="300" cy="190" r="52"/>
+          <circle class="c1" cx="300" cy="190" r="50"/>
+          <text x="300" y="186" text-anchor="middle">LLM</text>
+          <text x="300" y="204" text-anchor="middle" style="font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:500">reasoning</text>
+        </g>
+        <g class="loop-node" data-step="0"><rect x="240" y="28" width="120" height="44" rx="10"/><text x="300" y="47" text-anchor="middle">perceive</text><text class="sub" x="300" y="62" text-anchor="middle">goal · context</text></g>
+        <g class="loop-node" data-step="1"><rect x="456" y="108" width="120" height="44" rx="10"/><text x="516" y="127" text-anchor="middle">plan</text><text class="sub" x="516" y="142" text-anchor="middle">decompose · route</text></g>
+        <g class="loop-node" data-step="2"><rect x="420" y="268" width="120" height="44" rx="10"/><text x="480" y="287" text-anchor="middle">act</text><text class="sub" x="480" y="302" text-anchor="middle">tools · MCP · APIs</text></g>
+        <g class="loop-node" data-step="3"><rect x="60" y="268" width="120" height="44" rx="10"/><text x="120" y="287" text-anchor="middle">observe</text><text class="sub" x="120" y="302" text-anchor="middle">results · evals</text></g>
+        <g class="loop-node" data-step="4"><rect x="24" y="108" width="120" height="44" rx="10"/><text x="84" y="127" text-anchor="middle">remember</text><text class="sub" x="84" y="142" text-anchor="middle">memory · RAG</text></g>
+      </svg>
+    </div>
+    <div class="loop-copy">
+      <h3 data-i18n="loop.h">How I design an agent</h3>
+      <p data-i18n="loop.p">Every agent I build runs the same disciplined loop — and every step is observable, testable and bounded, so it can be trusted with real work.</p>
+      <ul>
+        <li><b>perceive</b><span data-i18n="loop.perceive">Gather the goal, user context and the right documents — nothing more.</span></li>
+        <li><b>plan</b><span data-i18n="loop.plan">Break work into steps; route to sub-agents or specialised skills.</span></li>
+        <li><b>act</b><span data-i18n="loop.act">Call typed tools and MCP servers against real APIs, databases and files.</span></li>
+        <li><b>observe</b><span data-i18n="loop.observe">Check results against evals and guardrails; retry or ask a human.</span></li>
+        <li><b>remember</b><span data-i18n="loop.remember">Persist what matters to memory and vector stores for the next run.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="skill-grid reveal-stagger" id="skillGrid"></div>
+
+  <div class="marquee" aria-label="Agent frameworks and tools">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+</section>
+
+<!-- ========= EXPERIENCE ========= -->
+<section id="experience" class="reveal">
+  <div class="sec-head">
+    <div>
+      <div class="sec-idx" data-i18n="exp.idx">02 — Experience</div>
+      <h2 class="sec-title" data-i18n-html="exp.title"><span id="yearsCount">Six</span> years shipping —<br/><span class="serif grad-text">now with agents.</span></h2>
+    </div>
+    <p class="sec-sub" data-i18n="exp.sub">From writing fullstack features to leading projects — and now putting AI agents to work inside the team's daily delivery.</p>
+  </div>
+
+  <div class="exp-grid reveal-stagger">
+    <div class="exp-card">
+      <div class="num-big">01</div>
+      <div class="status current"><span class="ldot"></span><span data-i18n="exp.current">Currently</span></div>
+      <h3>Project Manager</h3>
+      <div class="co">@ Riki Viet Nam</div>
+      <p data-i18n="exp.riki">Leading delivery, architecture decisions and cross-functional coordination. Driving AI adoption across the team — agent skills, automated review pipelines and Claude-powered workflows that turn hours of manual checking into minutes.</p>
+      <div class="chips">
+        <span class="tag">AI workflows</span><span class="tag">Agent skills</span><span class="tag">Architecture</span><span class="tag">Delivery</span>
+      </div>
+      <div class="range" data-i18n-html="exp.rikiRange">2022 — Present · <span id="rikiYears">4</span> yrs</div>
+    </div>
+    <div class="exp-card">
+      <div class="num-big">02</div>
+      <div class="status"><span class="ldot"></span><span data-i18n="exp.previous">Previously</span></div>
+      <h3>Full-stack Developer</h3>
+      <div class="co">@ Fabbi Holding</div>
+      <p data-i18n="exp.fabbi">Built end-to-end web products across the stack — APIs, databases and frontend. Where I learned how the whole machine fits together, the foundation every reliable agent still stands on.</p>
+      <div class="chips">
+        <span class="tag">Laravel</span><span class="tag">Vue / Nuxt</span><span class="tag">Node.js</span><span class="tag">MySQL</span>
+      </div>
+      <div class="range" data-i18n="exp.fabbiRange">2020 — 2022 · 2 yrs</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========= STACK ========= -->
+<section id="tech" class="reveal">
+  <div class="sec-head">
+    <div>
+      <div class="sec-idx" data-i18n="stack.idx">03 — Stack</div>
+      <h2 class="sec-title" data-i18n-html="stack.title">AI-first, <span class="serif">fullstack underneath.</span></h2>
+    </div>
+    <p class="sec-sub" data-i18n="stack.sub">Agents are only as good as the systems they touch. I work across models, orchestration, and the typed backends and frontends they plug into.</p>
+  </div>
+  <div class="stack-grid reveal-stagger" id="stackGrid"></div>
+</section>
 
 <!-- ========= EDUCATION ========= -->
 <section id="education" class="reveal">
   <div class="sec-head">
     <div>
-      <div class="sec-idx">02 — Education</div>
-      <h2 class="sec-title">Where I learned to <em>think in systems.</em></h2>
+      <div class="sec-idx" data-i18n="edu.idx">04 — Education</div>
+      <h2 class="sec-title" data-i18n-html="edu.title">Where I learned to <span class="serif grad-text">think in systems.</span></h2>
     </div>
-    <p class="sec-sub">The foundation: four years studying how computers actually work, then a decade learning where the textbooks stop.</p>
+    <p class="sec-sub" data-i18n="edu.sub">Four years studying how computers actually work — the fundamentals that make agent design an engineering discipline, not guesswork.</p>
   </div>
 
   <div class="edu">
-    <div class="yr">
-      2017 — 2021
-      <small>4 years · graduated</small>
-    </div>
+    <div class="yr">2017 — 2021<small data-i18n="edu.years">4 years · graduated</small></div>
     <div class="edu-card">
       <div>
         <h3>HaNoi University of Industry</h3>
-        <p>Engineer of Science in Computer Science. Curriculum balanced between theoretical fundamentals and applied software engineering.</p>
+        <p data-i18n="edu.desc">Engineer of Science in Computer Science. Curriculum balanced between theoretical fundamentals and applied software engineering.</p>
       </div>
       <div>
-        <div class="tag" style="background:transparent;border-color:var(--border);color:var(--mute);font-size:10px;margin-bottom:10px;display:inline-block;">// focus areas</div>
+        <div class="label-mono" data-i18n="edu.focus">// focus areas</div>
         <div class="edu-tags">
           <span class="tag">Software Design</span>
           <span class="tag">Algorithms</span>
@@ -893,59 +790,14 @@
   </div>
 </section>
 
-<!-- ========= EXPERIENCE ========= -->
-<section id="experience" class="reveal">
-  <div class="sec-head">
-    <div>
-      <div class="sec-idx">03 — Experience</div>
-      <h2 class="sec-title"><span id="yearsCount">Six</span> years <em>shipping software.</em></h2>
-    </div>
-    <p class="sec-sub">From writing fullstack features to leading projects — the trajectory has been about widening the lens without losing the craft.</p>
-  </div>
-
-  <div class="exp-grid reveal-stagger">
-    <div class="exp-card">
-      <div class="num-big">01</div>
-      <div class="status current"><span class="ldot"></span>Currently</div>
-      <h3>Project Manager</h3>
-      <div class="co">@ Riki Viet Nam</div>
-      <p>Leading delivery, architecture decisions and cross-functional coordination. Translating product intent into shipped, maintainable software.</p>
-      <div class="range">2022 — Present · <span id="rikiYears">4</span> yrs</div>
-    </div>
-    <div class="exp-card">
-      <div class="num-big">02</div>
-      <div class="status"><span class="ldot"></span>Previously</div>
-      <h3>Full-stack Developer</h3>
-      <div class="co">@ Fabbi Holding</div>
-      <p>Built end-to-end web products across the stack — APIs, databases, and frontend. Where I learned how the whole machine fits together.</p>
-      <div class="range">2020 — 2022 · 2 yrs</div>
-    </div>
-  </div>
-</section>
-
-<!-- ========= TECH ========= -->
-<section id="tech" class="reveal">
-  <div class="tech-intro">
-    <div>
-      <div class="sec-idx">04 — Stack</div>
-      <h2 class="sec-title">Tools I <em>reach for</em>.</h2>
-    </div>
-    <p class="sec-sub">Comfortable across the stack — typed frontends, PHP/Node services, containers, the servers they run on. Plus a daily-driver kit of <span style="color:var(--amber);">AI tools</span> that compound the work: Claude, Cursor, n8n, and friends.</p>
-  </div>
-
-  <div class="tech-grid reveal-stagger" id="techGrid"></div>
-</section>
-
 <!-- ========= CONTACT ========= -->
 <section class="contact reveal" id="contact">
   <div class="contact-inner">
-    <div class="sec-idx" style="justify-content:center;display:inline-flex;">05 — Contact</div>
-    <h2>Let's <em>build</em> something.</h2>
-    <p>Open to collaboration, freelancing, and meaningful product work. The fastest path is email — I read everything.</p>
+    <div class="sec-idx" data-i18n="contact.idx">05 — Contact</div>
+    <h2 data-i18n-html="contact.title">Let's build <span class="serif grad-text">your agent.</span></h2>
+    <p data-i18n="contact.p">Open to collaboration on AI agents, automation and meaningful product work. The fastest path is email — a human reads everything.</p>
     <div class="contact-row">
-      <a class="mailpill" href="mailto:duongtv2712@gmail.com?subject=Hello%20There">
-        <span>duongtv2712@gmail.com</span>
-      </a>
+      <a class="btn primary" href="mailto:duongtv2712@gmail.com?subject=Hello%20There">duongtv2712@gmail.com</a>
       <a class="btn" href="https://www.facebook.com/dth999" target="_blank" rel="noopener">Facebook</a>
       <a class="btn" href="https://github.com/DuongTaVan" target="_blank" rel="noopener">GitHub</a>
       <a class="btn" href="https://www.linkedin.com/in/duong-ta-van-1b539637b" target="_blank" rel="noopener">LinkedIn</a>
@@ -954,308 +806,649 @@
 </section>
 
 <footer>
-  <div>© 2025 Duong Ta Van — all rights reserved.</div>
-  <div class="marquee">
-    <span><i></i>Available for collaboration</span>
-    <span><i></i>Hanoi · UTC+7</span>
-    <span><i></i>v2025.01</span>
+  <div>© <span id="yearNow">2026</span> Duong Ta Van — <span data-i18n="foot.made">built with a little help from agents.</span></div>
+  <div class="meta-row">
+    <span><i></i><span data-i18n="foot.available">Available for collaboration</span></span>
+    <span><i></i><span data-i18n="foot.tz">Hanoi · UTC+7</span></span>
+    <span><i></i>v3.0 · agentic</span>
   </div>
 </footer>
 
+</div>
+
 <script>
-  // Auto year count (since 2020)
-  (function() {
-    const startYear = 2020;
-    const years = new Date().getFullYear() - startYear;
-    const words = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
-    const label = words[years] || years;
-    const el = document.getElementById('yearsCount');
-    if (el) el.textContent = label;
+  const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Riki Viet Nam years (since 2022)
-    const riki = new Date().getFullYear() - 2022;
-    const rikiEl = document.getElementById('rikiYears');
-    if (rikiEl) rikiEl.textContent = riki;
-  })();
+  /**
+   * Resolve after the given number of milliseconds.
+   * @param {number} ms - Delay in milliseconds.
+   * @returns {Promise<void>} Promise that resolves after the delay.
+   */
+  function sleep(ms) { return new Promise(r => setTimeout(r, REDUCED_MOTION ? 0 : ms)); }
 
-  // Clock
+  /**
+   * Escape a string for safe insertion as HTML text.
+   * @param {string} s - Raw text.
+   * @returns {string} HTML-escaped text.
+   */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  // ====== TRANSLATIONS ======
+  const SUPPORTED_LANGS = ['en', 'vi'];
+  const DEFAULT_LANG = 'en';
+  const LANG_KEY = 'duong.lang';
+
+  const I18N = {
+    en: {
+      'meta.title': 'Duong Ta Van — AI Agent Engineer & Fullstack Developer',
+      'nav.about': 'about', 'nav.agentic': 'agentic', 'nav.experience': 'experience',
+      'nav.stack': 'stack', 'nav.education': 'education', 'nav.contact': 'contact',
+      'top.status': 'agent online · Hanoi',
+      'hero.chip': 'Agentic Systems · Fullstack · since 2020',
+      'hero.title': 'Hi, I\'m Duong.<br/>I build <span class="grad-text">AI agents</span><br/><span class="serif">that ship work.</span>',
+      'hero.typedPrefix': '> currently building ',
+      'hero.lede': 'Fullstack developer turned <strong>AI agent engineer</strong>. I design agents that plan, call tools, remember context and hand work back with evidence — wired into real products through <strong>MCP servers, RAG pipelines and automation</strong>, on top of six years of web engineering.',
+      'vital.basedK': 'based in', 'vital.basedV': 'Ha Dong<small>Ha Noi, Viet Nam</small>',
+      'vital.roleK': 'role', 'vital.roleV': 'Project Manager<small>at Riki Viet Nam</small>',
+      'vital.focusK': 'focus',
+      'con.steps': 'steps', 'con.tools': 'tool calls', 'con.latency': 'latency',
+      'con.run': 'Run agent', 'con.running': 'Running…', 'con.replay': '↻ Replay',
+      'con.idle': 'idle', 'con.stRunning': 'running', 'con.done': 'done',
+      'con.user': 'user', 'con.thinking': '✻ thinking', 'con.answer': '● answer',
+      'con.complete': '✓ run complete', 'con.scroll': '— scroll to explore ↓',
+      'agentic.title': 'Agents that <span class="serif grad-text">reason, act</span><br/>and close the loop.',
+      'agentic.sub': 'Not chatbots — systems. I build agents with clear tools, scoped memory, evals and guardrails, then plug them into the workflows a team actually runs every day.',
+      'loop.h': 'How I design an agent',
+      'loop.p': 'Every agent I build runs the same disciplined loop — and every step is observable, testable and bounded, so it can be trusted with real work.',
+      'loop.perceive': 'Gather the goal, user context and the right documents — nothing more.',
+      'loop.plan': 'Break work into steps; route to sub-agents or specialised skills.',
+      'loop.act': 'Call typed tools and MCP servers against real APIs, databases and files.',
+      'loop.observe': 'Check results against evals and guardrails; retry or ask a human.',
+      'loop.remember': 'Persist what matters to memory and vector stores for the next run.',
+      'exp.idx': '02 — Experience',
+      'exp.title': '<span id="yearsCount"></span> years shipping —<br/><span class="serif grad-text">now with agents.</span>',
+      'exp.sub': 'From writing fullstack features to leading projects — and now putting AI agents to work inside the team\'s daily delivery.',
+      'exp.current': 'Currently', 'exp.previous': 'Previously',
+      'exp.riki': 'Leading delivery, architecture decisions and cross-functional coordination. Driving AI adoption across the team — agent skills, automated review pipelines and Claude-powered workflows that turn hours of manual checking into minutes.',
+      'exp.rikiRange': '2022 — Present · <span id="rikiYears"></span> yrs',
+      'exp.fabbi': 'Built end-to-end web products across the stack — APIs, databases and frontend. Where I learned how the whole machine fits together, the foundation every reliable agent still stands on.',
+      'exp.fabbiRange': '2020 — 2022 · 2 yrs',
+      'stack.idx': '03 — Stack',
+      'stack.title': 'AI-first, <span class="serif">fullstack underneath.</span>',
+      'stack.sub': 'Agents are only as good as the systems they touch. I work across models, orchestration, and the typed backends and frontends they plug into.',
+      'edu.idx': '04 — Education',
+      'edu.title': 'Where I learned to <span class="serif grad-text">think in systems.</span>',
+      'edu.sub': 'Four years studying how computers actually work — the fundamentals that make agent design an engineering discipline, not guesswork.',
+      'edu.years': '4 years · graduated',
+      'edu.desc': 'Engineer of Science in Computer Science. Curriculum balanced between theoretical fundamentals and applied software engineering.',
+      'edu.focus': '// focus areas',
+      'contact.idx': '05 — Contact',
+      'contact.title': 'Let\'s build <span class="serif grad-text">your agent.</span>',
+      'contact.p': 'Open to collaboration on AI agents, automation and meaningful product work. The fastest path is email — a human reads everything.',
+      'foot.made': 'built with a little help from agents.',
+      'foot.available': 'Available for collaboration',
+      'foot.tz': 'Hanoi · UTC+7'
+    },
+    vi: {
+      'meta.title': 'Tạ Văn Dương — Kỹ sư AI Agent & Lập trình viên Fullstack',
+      'nav.about': 'giới thiệu', 'nav.agentic': 'agentic', 'nav.experience': 'kinh nghiệm',
+      'nav.stack': 'công nghệ', 'nav.education': 'học vấn', 'nav.contact': 'liên hệ',
+      'top.status': 'agent đang hoạt động · Hà Nội',
+      'hero.chip': 'Hệ thống Agentic · Fullstack · từ 2020',
+      'hero.title': 'Xin chào, tôi là Dương.<br/>Tôi xây <span class="grad-text">AI agent</span><br/><span class="serif">làm được việc thật.</span>',
+      'hero.typedPrefix': '> đang xây dựng ',
+      'hero.lede': 'Từ lập trình viên fullstack trở thành <strong>kỹ sư AI agent</strong>. Tôi thiết kế những agent biết lập kế hoạch, gọi công cụ, ghi nhớ ngữ cảnh và trả kết quả kèm bằng chứng — tích hợp vào sản phẩm thật qua <strong>MCP server, pipeline RAG và tự động hoá</strong>, trên nền sáu năm làm web.',
+      'vital.basedK': 'sống tại', 'vital.basedV': 'Hà Đông<small>Hà Nội, Việt Nam</small>',
+      'vital.roleK': 'vai trò', 'vital.roleV': 'Project Manager<small>tại Riki Việt Nam</small>',
+      'vital.focusK': 'trọng tâm',
+      'con.steps': 'bước', 'con.tools': 'lần gọi tool', 'con.latency': 'thời gian',
+      'con.run': 'Chạy agent', 'con.running': 'Đang chạy…', 'con.replay': '↻ Chạy lại',
+      'con.idle': 'chờ', 'con.stRunning': 'đang chạy', 'con.done': 'xong',
+      'con.user': 'người dùng', 'con.thinking': '✻ đang suy nghĩ', 'con.answer': '● trả lời',
+      'con.complete': '✓ hoàn tất', 'con.scroll': '— cuộn xuống để xem thêm ↓',
+      'agentic.title': 'Agent biết <span class="serif grad-text">suy luận, hành động</span><br/>và khép kín vòng lặp.',
+      'agentic.sub': 'Không phải chatbot — mà là hệ thống. Tôi xây agent với công cụ rõ ràng, bộ nhớ có phạm vi, có eval và guardrail, rồi gắn vào đúng quy trình mà team chạy mỗi ngày.',
+      'loop.h': 'Cách tôi thiết kế một agent',
+      'loop.p': 'Mọi agent tôi xây đều chạy cùng một vòng lặp có kỷ luật — mỗi bước đều quan sát được, kiểm thử được và có giới hạn, để có thể tin giao việc thật.',
+      'loop.perceive': 'Thu thập mục tiêu, ngữ cảnh người dùng và đúng tài liệu cần thiết — không thừa.',
+      'loop.plan': 'Chia việc thành các bước; giao cho sub-agent hoặc skill chuyên biệt.',
+      'loop.act': 'Gọi tool có kiểu dữ liệu rõ ràng và MCP server tới API, cơ sở dữ liệu, file thật.',
+      'loop.observe': 'Đối chiếu kết quả với eval và guardrail; thử lại hoặc hỏi con người.',
+      'loop.remember': 'Lưu những gì quan trọng vào bộ nhớ và vector store cho lần chạy sau.',
+      'exp.idx': '02 — Kinh nghiệm',
+      'exp.title': '<span id="yearsCount"></span> năm làm sản phẩm —<br/><span class="serif grad-text">giờ cùng AI agent.</span>',
+      'exp.sub': 'Từ viết tính năng fullstack đến dẫn dắt dự án — và giờ đưa AI agent vào công việc hằng ngày của team.',
+      'exp.current': 'Hiện tại', 'exp.previous': 'Trước đây',
+      'exp.riki': 'Phụ trách triển khai dự án, quyết định kiến trúc và phối hợp liên phòng ban. Thúc đẩy ứng dụng AI trong team — agent skill, pipeline review tự động và quy trình chạy bằng Claude, rút hàng giờ kiểm tra thủ công xuống còn vài phút.',
+      'exp.rikiRange': '2022 — Nay · <span id="rikiYears"></span> năm',
+      'exp.fabbi': 'Xây sản phẩm web trọn vẹn từ đầu đến cuối — API, cơ sở dữ liệu và frontend. Nơi tôi hiểu cả cỗ máy vận hành ra sao, cũng là nền móng mà mọi agent đáng tin vẫn đứng trên đó.',
+      'exp.fabbiRange': '2020 — 2022 · 2 năm',
+      'stack.idx': '03 — Công nghệ',
+      'stack.title': 'Ưu tiên AI, <span class="serif">nền tảng fullstack.</span>',
+      'stack.sub': 'Agent chỉ tốt bằng những hệ thống nó chạm tới. Tôi làm việc từ mô hình, điều phối agent cho đến backend và frontend mà agent kết nối vào.',
+      'edu.idx': '04 — Học vấn',
+      'edu.title': 'Nơi tôi học cách <span class="serif grad-text">tư duy hệ thống.</span>',
+      'edu.sub': 'Bốn năm học máy tính thực sự hoạt động thế nào — nền tảng giúp thiết kế agent là một ngành kỹ thuật, không phải phỏng đoán.',
+      'edu.years': '4 năm · đã tốt nghiệp',
+      'edu.desc': 'Kỹ sư Khoa học Máy tính. Chương trình cân bằng giữa nền tảng lý thuyết và kỹ thuật phần mềm ứng dụng.',
+      'edu.focus': '// lĩnh vực trọng tâm',
+      'contact.idx': '05 — Liên hệ',
+      'contact.title': 'Cùng xây <span class="serif grad-text">agent của bạn.</span>',
+      'contact.p': 'Sẵn sàng hợp tác về AI agent, tự động hoá và những sản phẩm có ý nghĩa. Cách nhanh nhất là email — mọi thư đều được chính tôi đọc.',
+      'foot.made': 'được xây cùng một chút trợ giúp từ agent.',
+      'foot.available': 'Sẵn sàng hợp tác',
+      'foot.tz': 'Hà Nội · UTC+7'
+    }
+  };
+
+  const TYPED_WORDS = {
+    en: ['multi-agent workflows', 'MCP servers', 'RAG pipelines', 'Claude-powered tools', 'agent skills & evals', 'n8n automations'],
+    vi: ['quy trình multi-agent', 'MCP server', 'pipeline RAG', 'công cụ chạy bằng Claude', 'agent skill & eval', 'tự động hoá với n8n']
+  };
+
+  const SKILLS = [
+    { ic:'brain', tags:['ReAct','Planning','Reflection'],
+      en:['Agent Architecture', 'ReAct, plan-and-execute and reflection loops. Bounded autonomy with clear stop conditions.'],
+      vi:['Kiến trúc Agent', 'Vòng lặp ReAct, plan-and-execute và tự phản tư. Tự chủ có giới hạn với điều kiện dừng rõ ràng.'] },
+    { ic:'nodes', tags:['Sub-agents','Hand-offs','Fan-out'],
+      en:['Multi-Agent Orchestration', 'Supervisor–worker teams, sub-agents and hand-offs that split big jobs into parallel, verifiable pieces.'],
+      vi:['Điều phối Multi-Agent', 'Mô hình supervisor–worker, sub-agent và hand-off chia việc lớn thành các phần song song, kiểm chứng được.'] },
+    { ic:'tool', tags:['JSON Schema','Structured output'],
+      en:['Tool Use & Function Calling', 'Typed tool schemas and structured outputs so agents act on real systems, not just talk about them.'],
+      vi:['Tool Use & Function Calling', 'Schema tool có kiểu và đầu ra có cấu trúc để agent thao tác trên hệ thống thật, không chỉ nói suông.'] },
+    { ic:'plug', tags:['MCP','Connectors','OAuth'],
+      en:['Model Context Protocol', 'Building MCP servers that give agents safe access to APIs, databases, Sheets, Drive and internal tools.'],
+      vi:['Model Context Protocol', 'Xây MCP server cho agent truy cập an toàn vào API, cơ sở dữ liệu, Sheets, Drive và công cụ nội bộ.'] },
+    { ic:'db', tags:['Embeddings','pgvector','Qdrant'],
+      en:['RAG & Knowledge', 'Chunking, embeddings, hybrid search and re-ranking to ground answers in your own documents.'],
+      vi:['RAG & Tri thức', 'Chunking, embedding, hybrid search và re-ranking để câu trả lời bám sát tài liệu của chính bạn.'] },
+    { ic:'text', tags:['Skills','Prompting','Caching'],
+      en:['Context Engineering', 'System prompts, reusable agent skills, prompt caching and tight context windows for reliable output.'],
+      vi:['Context Engineering', 'System prompt, agent skill tái sử dụng, prompt caching và context gọn gàng để đầu ra ổn định.'] },
+    { ic:'shield', tags:['Evals','HITL','Safety'],
+      en:['Evals & Guardrails', 'LLM-as-judge, regression suites, permission gates and human-in-the-loop checkpoints.'],
+      vi:['Eval & Guardrail', 'LLM-as-judge, bộ kiểm thử hồi quy, cổng phân quyền và điểm duyệt có con người tham gia.'] },
+    { ic:'flow', tags:['n8n','Webhooks','Cron'],
+      en:['AI Workflow Automation', 'Scheduled and event-driven agents with n8n, webhooks and CI — real business processes on autopilot.'],
+      vi:['Tự động hoá quy trình AI', 'Agent chạy theo lịch hoặc theo sự kiện với n8n, webhook và CI — quy trình nghiệp vụ thật tự vận hành.'] }
+  ];
+
+  const STACK = [
+    { g:{ en:'AI · Agentic', vi:'AI · Agentic' }, ai:true, items:[['Claude','LLM'],['Claude Agent SDK','agents'],['MCP','protocol'],['LangGraph','orchestration'],['n8n','automation'],['OpenClaw','tooling']] },
+    { g:{ en:'Backend', vi:'Backend' }, items:[['PHP','language'],['Laravel','framework'],['Node.js','runtime'],['TypeScript','language'],['REST / Webhooks','api']] },
+    { g:{ en:'Frontend', vi:'Frontend' }, items:[['JavaScript','language'],['Vue.js','frontend'],['Nuxt.js','framework'],['HTML / CSS','ui']] },
+    { g:{ en:'Data & Infra', vi:'Dữ liệu & Hạ tầng' }, items:[['MySQL','database'],['MongoDB','nosql'],['Vector DB','embeddings'],['Docker','infra'],['Linux Server','ops']] }
+  ];
+
+  const AGENT_SCRIPT = {
+    en: [
+      { type:'user', text:'Introduce Duong Ta Van and what he builds.' },
+      { type:'think', text:'Need profile facts, current focus and skills. Plan 3 tool calls, then answer.' },
+      { type:'plan', items:['Load profile', 'Fetch agentic skills', 'Check availability', 'Compose answer'] },
+      { type:'tool', name:'profile.get', args:'{ "id": "duong-ta-van" }', ms:700, done:0,
+        out:'<span class="p">{</span> <span class="k">"role"</span>: <span class="s">"Project Manager @ Riki Viet Nam"</span>,\n  <span class="k">"base"</span>: <span class="s">"Ha Noi, VN"</span>, <span class="k">"coding_since"</span>: <span class="n">2020</span> <span class="p">}</span>' },
+      { type:'tool', name:'mcp.skills.search', args:'{ "domain": "agentic-ai" }', ms:900, done:1,
+        out:'<span class="p">[</span> <span class="s">"multi-agent"</span>, <span class="s">"MCP servers"</span>, <span class="s">"RAG"</span>,\n  <span class="s">"tool use"</span>, <span class="s">"evals"</span>, <span class="s">"n8n automation"</span> <span class="p">]</span>' },
+      { type:'tool', name:'calendar.availability', args:'{ "tz": "Asia/Ho_Chi_Minh" }', ms:600, done:2,
+        out:'<span class="k">"open_to"</span>: <span class="s">"collaboration · freelance · AI projects"</span>' },
+      { type:'think', text:'All facts verified by tools. Writing a concise answer.' },
+      { type:'answer', done:3, text:'Duong is a fullstack developer turned AI agent engineer from Ha Noi. He designs agents that plan, call tools through MCP, ground answers with RAG and run inside real team workflows — backed by six years of Laravel, Vue and Node. Currently leading projects at Riki Viet Nam and open to building your next agent.' }
+    ],
+    vi: [
+      { type:'user', text:'Giới thiệu về Tạ Văn Dương và những gì anh ấy xây dựng.' },
+      { type:'think', text:'Cần thông tin hồ sơ, trọng tâm hiện tại và kỹ năng. Lên kế hoạch 3 lần gọi tool rồi trả lời.' },
+      { type:'plan', items:['Tải hồ sơ', 'Lấy kỹ năng agentic', 'Kiểm tra lịch trống', 'Soạn câu trả lời'] },
+      { type:'tool', name:'profile.get', args:'{ "id": "duong-ta-van" }', ms:700, done:0,
+        out:'<span class="p">{</span> <span class="k">"role"</span>: <span class="s">"Project Manager @ Riki Việt Nam"</span>,\n  <span class="k">"base"</span>: <span class="s">"Hà Nội, VN"</span>, <span class="k">"coding_since"</span>: <span class="n">2020</span> <span class="p">}</span>' },
+      { type:'tool', name:'mcp.skills.search', args:'{ "domain": "agentic-ai" }', ms:900, done:1,
+        out:'<span class="p">[</span> <span class="s">"multi-agent"</span>, <span class="s">"MCP server"</span>, <span class="s">"RAG"</span>,\n  <span class="s">"tool use"</span>, <span class="s">"eval"</span>, <span class="s">"tự động hoá n8n"</span> <span class="p">]</span>' },
+      { type:'tool', name:'calendar.availability', args:'{ "tz": "Asia/Ho_Chi_Minh" }', ms:600, done:2,
+        out:'<span class="k">"open_to"</span>: <span class="s">"hợp tác · freelance · dự án AI"</span>' },
+      { type:'think', text:'Mọi thông tin đã được tool xác minh. Viết câu trả lời ngắn gọn.' },
+      { type:'answer', done:3, text:'Dương là lập trình viên fullstack ở Hà Nội, nay tập trung làm kỹ sư AI agent. Anh thiết kế agent biết lập kế hoạch, gọi tool qua MCP, dùng RAG để trả lời có căn cứ và chạy trong quy trình thật của team — dựa trên sáu năm kinh nghiệm Laravel, Vue và Node. Hiện dẫn dắt dự án tại Riki Việt Nam và sẵn sàng xây agent tiếp theo cho bạn.' }
+    ]
+  };
+
+  const FRAMEWORKS = ['Claude Agent SDK', 'Claude Code', 'Model Context Protocol', 'LangGraph', 'LangChain', 'OpenAI Agents SDK', 'Vercel AI SDK', 'n8n', 'pgvector', 'Qdrant', 'Ollama', 'Hugging Face'];
+
+  /**
+   * Pick the starting language: saved choice first, then English by default.
+   * @returns {string} A supported language code.
+   */
+  function initialLang() {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (SUPPORTED_LANGS.includes(saved)) return saved;
+    } catch (e) { /* storage blocked: fall back to default */ }
+    return DEFAULT_LANG;
+  }
+
+  let lang = initialLang();
+
+  /**
+   * Look up a translation for the current language, falling back to English.
+   * @param {string} key - Translation key.
+   * @returns {string} Translated text, or the key itself when missing.
+   */
+  function t(key) {
+    return (I18N[lang] && I18N[lang][key]) ?? I18N.en[key] ?? key;
+  }
+
+  // ====== YEAR COUNTERS ======
+  /**
+   * Fill the year counters (career length, years at Riki, copyright year).
+   * @returns {void}
+   */
+  function renderYears() {
+    const now = new Date().getFullYear();
+    const words = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen'];
+    const years = now - 2020;
+    const yc = document.getElementById('yearsCount');
+    if (yc) yc.textContent = lang === 'en' ? (words[years] || years) : years;
+    const ry = document.getElementById('rikiYears');
+    if (ry) ry.textContent = now - 2022;
+    document.getElementById('yearNow').textContent = now;
+  }
+
+  // ====== CLOCK (Vietnam time) ======
+  /**
+   * Render the current Asia/Ho_Chi_Minh time into the top bar clock.
+   * @returns {void}
+   */
   function tick() {
-    const d = new Date();
-    const pad = n => String(n).padStart(2,'0');
-    document.getElementById('clock').textContent =
-      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    const el = document.getElementById('clock');
+    if (!el) return;
+    el.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false });
   }
   tick(); setInterval(tick, 1000);
 
-  // Tech grid
-  const stack = [
-    {n:'JavaScript', t:'language'},
-    {n:'TypeScript', t:'language'},
-    {n:'Node.js', t:'runtime'},
-    {n:'Vue.js', t:'frontend'},
-    {n:'Nuxt.js', t:'framework'},
-    {n:'PHP', t:'language'},
-    {n:'Laravel', t:'framework'},
-    {n:'Docker', t:'infra'},
-    {n:'MySQL', t:'database'},
-    {n:'MongoDB', t:'database'},
-    {n:'NoSQL', t:'database'},
-    {n:'Linux Server', t:'ops'},
-    {n:'Claude', t:'AI · assistant'},
-    {n:'n8n', t:'AI · automation'},
-    {n:'OpenClaw', t:'AI · tooling'},
-  ];
-  const tg = document.getElementById('techGrid');
-  stack.forEach((s,i) => {
-    const div = document.createElement('div');
-    div.className = 'tech-cell';
-    const isAI = s.t.startsWith('AI');
-    if (isAI) div.classList.add('ai');
-    div.innerHTML = `
-      <div class="tech-num">${String(i+1).padStart(2,'0')}${isAI ? ' <span style="color:var(--amber);">•</span>' : ''}</div>
-      <div>
-        <div class="tech-name">${s.n}</div>
-        <div class="tech-tag" style="margin-top:8px;">${s.t}</div>
-      </div>
-    `;
-    tg.appendChild(div);
-  });
+  // ====== NEURAL NETWORK BACKGROUND ======
+  (function () {
+    const canvas = document.getElementById('neural');
+    const ctx = canvas.getContext('2d');
+    let nodes = [];
+    let w = 0, h = 0, dpr = 1;
+    const mouse = { x: -9999, y: -9999 };
 
-  // ====== TERMINAL TYPING ======
-  const termBody = document.getElementById('termBody');
-  const termDot = document.getElementById('termDot');
+    /**
+     * Resize the canvas to the viewport and re-seed the node field.
+     * @returns {void}
+     */
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(90, (w * h) / 16000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - .5) * .25,
+        vy: (Math.random() - .5) * .25,
+        r: Math.random() * 1.6 + .6,
+        hue: Math.random() < .5 ? '167,139,250' : '34,211,238'
+      }));
+    }
+
+    /**
+     * Draw one frame: move nodes, link close neighbours, highlight near the pointer.
+     * @returns {void}
+     */
+    function frame() {
+      ctx.clearRect(0, 0, w, h);
+      const maxD = 140;
+      for (const n of nodes) {
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < maxD) {
+            ctx.strokeStyle = `rgba(${a.hue},${(1 - d / maxD) * .22})`;
+            ctx.lineWidth = .7;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+        if (md < 180) {
+          ctx.strokeStyle = `rgba(52,211,153,${(1 - md / 180) * .45})`;
+          ctx.lineWidth = .8;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+        ctx.fillStyle = `rgba(${a.hue},.85)`;
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!REDUCED_MOTION) requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+    window.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+    resize();
+    frame();
+  })();
+
+  // ====== TYPED ROLE ROTATOR ======
+  (function () {
+    const el = document.getElementById('typedWord');
+    let i = 0;
+
+    /**
+     * Type and erase each role word of the current language in turn, forever.
+     * @returns {Promise<void>} Never resolves while the page is open.
+     */
+    async function loop() {
+      if (REDUCED_MOTION) return;
+      while (true) {
+        await sleep(2200);
+        const cur = el.textContent;
+        for (let k = cur.length; k >= 0; k--) { el.textContent = cur.slice(0, k); await sleep(28); }
+        const words = TYPED_WORDS[lang];
+        i = (i + 1) % words.length;
+        const next = words[i];
+        for (let k = 1; k <= next.length; k++) { el.textContent = next.slice(0, k); await sleep(55); }
+      }
+    }
+    loop();
+  })();
+
+  // ====== AGENTIC SKILLS ======
+  const ICONS = {
+    brain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3a3 3 0 00-3 3v.2A3 3 0 004 9a3 3 0 001 2.2A3 3 0 006 16a3 3 0 003 3V3zM15 3a3 3 0 013 3v.2A3 3 0 0120 9a3 3 0 01-1 2.2A3 3 0 0118 16a3 3 0 01-3 3V3z"/></svg>',
+    nodes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M11 7.3L6.2 15.8M13 7.3l4.8 8.5M7.5 18h9"/></svg>',
+    tool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/></svg>',
+    plug: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 01-12 0V7zM12 17v5"/></svg>',
+    db: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
+    text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7M17 14l3 3-3 3"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+    flow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 6h4a2 2 0 012 2v7"/></svg>'
+  };
+
+  /**
+   * Build the agentic skill cards in the current language.
+   * @returns {void}
+   */
+  function renderSkills() {
+    const grid = document.getElementById('skillGrid');
+    grid.innerHTML = '';
+    SKILLS.forEach((s, i) => {
+      const [title, desc] = s[lang] || s.en;
+      const card = document.createElement('article');
+      card.className = 'skill';
+      card.innerHTML = `
+        <div class="idx">${String(i + 1).padStart(2, '0')}</div>
+        <div class="ic">${ICONS[s.ic]}</div>
+        <h3>${esc(title)}</h3>
+        <p>${esc(desc)}</p>
+        <div class="chips">${s.tags.map(tag => `<span class="tag">${esc(tag)}</span>`).join('')}</div>`;
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  /**
+   * Build the stack columns in the current language.
+   * @returns {void}
+   */
+  function renderStack() {
+    const grid = document.getElementById('stackGrid');
+    grid.innerHTML = '';
+    STACK.forEach(col => {
+      const el = document.createElement('div');
+      el.className = 'stack-col' + (col.ai ? ' ai' : '');
+      el.innerHTML = `<h4>${col.ai ? '◆ ' : ''}${esc(col.g[lang] || col.g.en)}</h4><ul>${col.items.map(([n, tg]) => `<li>${esc(n)}<small>${esc(tg)}</small></li>`).join('')}</ul>`;
+      grid.appendChild(el);
+    });
+  }
+
+  document.getElementById('marqueeTrack').innerHTML = [...FRAMEWORKS, ...FRAMEWORKS].map(f => `<span>${esc(f)}</span>`).join('');
+
+  // ====== AGENT LOOP HIGHLIGHT ======
+  (function () {
+    const nodes = Array.from(document.querySelectorAll('.loop-node'));
+    let i = 0;
+
+    /**
+     * Highlight the next node of the agent loop diagram.
+     * @returns {void}
+     */
+    function step() {
+      nodes.forEach(n => n.classList.remove('on'));
+      nodes[i].classList.add('on');
+      i = (i + 1) % nodes.length;
+    }
+    step();
+    if (!REDUCED_MOTION) setInterval(step, 1200);
+  })();
+
+  // ====== AGENT CONSOLE ======
+  const conBody = document.getElementById('conBody');
   const runBtn = document.getElementById('runBtn');
   const runLbl = document.getElementById('runLbl');
-
+  const conState = document.getElementById('conState');
+  const conStateLbl = document.getElementById('conStateLbl');
+  const metric = { steps: 0, tools: 0, tokens: 0, t0: 0 };
   let running = false;
+  let runId = 0;
+  let consoleState = 'idle';
+  let timer = null;
 
-  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-  // Each script step is either {type:'cmd', text:'...'} (typed char-by-char after a prompt)
-  // or {type:'out', html:'...', delay:0} (instant output line)
-  // or {type:'typeOut', segments:[{cls,text}], speed:18} (typed multi-color output)
-  // or {type:'pause', ms:300}
-  const SCRIPT = [
-    { type:'out', html:'<span class="info">Last login: ' + new Date().toDateString() + ' on ttys001</span>' },
-    { type:'pause', ms:300 },
-    { type:'cmd', text:'whoami' },
-    { type:'out', html:'<span class="val">duong-ta-van</span>' },
-    { type:'pause', ms:200 },
-    { type:'cmd', text:'./introduce.sh --hello' },
-    { type:'pause', ms:350 },
-    { type:'typeOut', speed:14, segments:[
-      { cls:'accent', text:'👋  ' },
-      { cls:'val',    text:"Hi, I'm Duong Ta Van — a Fullstack Web Developer." }
-    ]},
-    { type:'pause', ms:250 },
-    { type:'typeOut', speed:10, segments:[
-      { cls:'info', text:'✨  My passion for software lies in dreaming up ideas and turning them into reality with elegant interfaces.' }
-    ]},
-    { type:'typeOut', speed:10, segments:[
-      { cls:'info', text:'⚡  I highly value the experience, architecture, and code quality of the products I build.' }
-    ]},
-    { type:'typeOut', speed:10, segments:[
-      { cls:'info', text:'🌱  Open-source enthusiast. Performance optimization is something I focus on.' }
-    ]},
-    { type:'pause', ms:300 },
-    { type:'cmd', text:'cat profile.json' },
-    { type:'out', html:'<span class="info">{</span>' },
-    { type:'out', html:'&nbsp;&nbsp;<span class="key">"name"</span>:      <span class="strv">"Duong Ta Van"</span><span class="info">,</span>' },
-    { type:'out', html:'&nbsp;&nbsp;<span class="key">"role"</span>:      <span class="strv">"Fullstack Web Developer"</span><span class="info">,</span>' },
-    { type:'out', html:'&nbsp;&nbsp;<span class="key">"location"</span>:  <span class="strv">"Ha Dong, Ha Noi, Viet Nam"</span><span class="info">,</span>' },
-    { type:'out', html:'&nbsp;&nbsp;<span class="key">"since"</span>:     <span class="num">2020</span><span class="info">,</span>' },
-    { type:'out', html:'&nbsp;&nbsp;<span class="key">"current"</span>:   <span class="strv">"Project Manager @ Riki Viet Nam"</span><span class="info">,</span>' },
-    { type:'out', html:'&nbsp;&nbsp;<span class="key">"values"</span>:    <span class="info">[</span> <span class="strv">"craft"</span>, <span class="strv">"performance"</span>, <span class="strv">"open-source"</span> <span class="info">]</span><span class="info">,</span>' },
-    { type:'out', html:'&nbsp;&nbsp;<span class="key">"available"</span>: <span class="warn">true</span>' },
-    { type:'out', html:'<span class="info">}</span>' },
-    { type:'pause', ms:350 },
-    { type:'cmd', text:'echo "Let\'s build something."' },
-    { type:'typeOut', speed:18, segments:[
-      { cls:'arrow', text:'→' },
-      { cls:'accent', text:"Let's build something." }
-    ]},
-    { type:'pause', ms:300 },
-    { type:'out', html:'<span class="ok">✓ ready</span>&nbsp;&nbsp;<span class="info">— scroll to explore ↓</span>' },
-  ];
-
-  function appendLine(html) {
-    const line = document.createElement('div');
-    line.className = 'term-line anim';
-    line.innerHTML = html;
-    termBody.appendChild(line);
-    scrollTerm();
-    return line;
+  /**
+   * Update the console footer metrics and, when given, the status label.
+   * @param {string} [state] - Status: "idle", "running" or "done".
+   * @returns {void}
+   */
+  function renderMetrics(state) {
+    document.getElementById('mSteps').textContent = metric.steps;
+    document.getElementById('mTools').textContent = metric.tools;
+    document.getElementById('mTokens').textContent = metric.tokens.toLocaleString('en-US');
+    if (metric.t0) document.getElementById('mTime').textContent = ((performance.now() - metric.t0) / 1000).toFixed(1) + 's';
+    if (state) consoleState = state;
+    conStateLbl.textContent = t({ idle: 'con.idle', running: 'con.stRunning', done: 'con.done' }[consoleState]);
+    conState.classList.toggle('live', consoleState === 'running');
   }
 
-  function scrollTerm() {
-    const t = document.getElementById('terminal');
-    t.scrollTop = t.scrollHeight;
+  /**
+   * Append a message block to the console and keep it scrolled to the bottom.
+   * @param {string} cls - Extra CSS class for the message.
+   * @param {string} html - Inner HTML of the message.
+   * @returns {HTMLDivElement} The created element.
+   */
+  function addMsg(cls, html) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + cls;
+    el.innerHTML = html;
+    conBody.appendChild(el);
+    scrollCon();
+    return el;
   }
 
-  function promptHTML() {
-    return '<span class="user">duong</span><span class="info">@</span><span class="host">macbook</span><span class="info">:</span><span class="path">~</span><span class="prompt">$</span> ';
-  }
+  /**
+   * Scroll the console body to its last line.
+   * @returns {void}
+   */
+  function scrollCon() { conBody.scrollTop = conBody.scrollHeight; }
 
-  async function typeInto(line, text, speed = 18) {
+  /**
+   * Type text character by character into an element, counting tokens as it goes.
+   * Stops early when a newer run has started.
+   * @param {HTMLElement} el - Target element.
+   * @param {string} text - Text to type.
+   * @param {number} speed - Base delay per character in ms.
+   * @param {number} id - Run id this typing belongs to.
+   * @returns {Promise<void>} Resolves once the text is typed or the run is cancelled.
+   */
+  async function typeText(el, text, speed, id) {
     const span = document.createElement('span');
-    span.className = 'cmd';
-    line.appendChild(span);
-    const cursor = document.createElement('span');
-    cursor.className = 'term-cursor';
-    line.appendChild(cursor);
+    const cur = document.createElement('span');
+    cur.className = 'cursor';
+    el.appendChild(span); el.appendChild(cur);
     for (const ch of text) {
+      if (id !== runId) return;
       span.textContent += ch;
-      scrollTerm();
-      let d = speed;
-      if (ch === ' ') d = speed * 0.5;
-      else if ('.!,'.includes(ch)) d = speed * 3;
-      await sleep(d + Math.random()*30);
+      if (ch === ' ') { metric.tokens += 1; renderMetrics(); }
+      scrollCon();
+      await sleep(ch === ' ' ? speed * .4 : '.,—'.includes(ch) ? speed * 3 : speed);
     }
-    cursor.remove();
+    cur.remove();
   }
 
-  async function typeSegments(line, segments, speed = 14) {
-    const cursor = document.createElement('span');
-    cursor.className = 'term-cursor';
-    line.appendChild(cursor);
-    for (const seg of segments) {
-      const sp = document.createElement('span');
-      sp.className = seg.cls;
-      line.insertBefore(sp, cursor);
-      for (const ch of seg.text) {
-        sp.textContent += ch;
-        scrollTerm();
-        let d = speed;
-        if (ch === ' ') d = speed * 0.4;
-        else if ('.!,'.includes(ch)) d = speed * 2.5;
-        await sleep(d + Math.random()*20);
-      }
-    }
-    cursor.remove();
+  /**
+   * Mark a plan checklist item as completed.
+   * @param {number} idx - Zero-based index of the plan item.
+   * @returns {void}
+   */
+  function tickPlan(idx) {
+    const li = conBody.querySelectorAll('.plan li')[idx];
+    if (!li) return;
+    li.classList.add('done');
+    li.querySelector('.bx').textContent = '[✓]';
   }
 
-  async function runScript() {
-    if (running) return;
+  /**
+   * Play the scripted agent run in the current language.
+   * Starting a new run (e.g. after a language switch) cancels the previous one.
+   * @returns {Promise<void>} Resolves when the run finishes or is cancelled.
+   */
+  async function runAgent() {
+    const id = ++runId;
     running = true;
-    runBtn.classList.add('running');
-    runLbl.textContent = 'Running…';
     runBtn.disabled = true;
-    termDot.classList.add('live');
-    termBody.innerHTML = '';
+    runLbl.textContent = t('con.running');
+    conBody.innerHTML = '';
+    Object.assign(metric, { steps: 0, tools: 0, tokens: 0, t0: performance.now() });
+    clearInterval(timer);
+    renderMetrics('running');
+    timer = setInterval(() => renderMetrics(), 100);
 
-    for (const step of SCRIPT) {
-      if (step.type === 'pause') {
-        await sleep(step.ms);
-      } else if (step.type === 'out') {
-        appendLine(step.html);
-        await sleep(120);
-      } else if (step.type === 'cmd') {
-        const line = appendLine(promptHTML());
-        await typeInto(line, step.text, 22);
-        await sleep(220);
-      } else if (step.type === 'typeOut') {
-        const line = appendLine('');
-        await typeSegments(line, step.segments, step.speed || 14);
-        await sleep(80);
+    for (const s of AGENT_SCRIPT[lang]) {
+      if (id !== runId) return;
+      metric.steps++;
+      if (s.type === 'user') {
+        const el = addMsg('msg-user', `<span class="who">${esc(t('con.user'))}</span>`);
+        await typeText(el, s.text, 22, id);
+        await sleep(350);
+      } else if (s.type === 'think') {
+        const el = addMsg('msg-think', `<span class="lbl">${esc(t('con.thinking'))}</span>`);
+        await typeText(el, s.text, 14, id);
+        await sleep(250);
+      } else if (s.type === 'plan') {
+        addMsg('', '<ul class="plan">' + s.items.map(item => `<li><span class="bx">[ ]</span><span>${esc(item)}</span></li>`).join('') + '</ul>');
+        metric.tokens += 24;
+        await sleep(450);
+      } else if (s.type === 'tool') {
+        metric.tools++;
+        const el = addMsg('tool', `<div class="tool-h"><span class="ic">⚙</span><span class="nm">${esc(s.name)}</span><span class="arg">${esc(s.args)}</span><span class="state"><span class="spinner"></span>…</span></div>`);
+        await sleep(s.ms);
+        if (id !== runId) return;
+        const st = el.querySelector('.state');
+        st.className = 'state ok';
+        st.textContent = '✓ ' + (s.ms / 1000).toFixed(2) + 's';
+        const body = document.createElement('div');
+        body.className = 'tool-b';
+        body.innerHTML = s.out;
+        el.appendChild(body);
+        metric.tokens += 60 + Math.round(Math.random() * 40);
+        tickPlan(s.done);
+        scrollCon();
+        await sleep(300);
+      } else if (s.type === 'answer') {
+        const el = addMsg('msg-answer', `<span class="tag-a">${esc(t('con.answer'))}</span>`);
+        await typeText(el, s.text, 11, id);
+        tickPlan(s.done);
       }
     }
+    if (id !== runId) return;
 
-    // Final prompt with blinking cursor
-    const final = appendLine(promptHTML());
-    const cursor = document.createElement('span');
-    cursor.className = 'term-cursor';
-    final.appendChild(cursor);
-
-    runLbl.textContent = '↻ Replay';
-    runBtn.classList.remove('running');
+    clearInterval(timer);
+    renderMetrics('done');
+    addMsg('', `<span style="color:var(--green)">${esc(t('con.complete'))}</span> <span style="color:var(--mute)">${esc(t('con.scroll'))}</span>`);
+    runLbl.textContent = t('con.replay');
     runBtn.disabled = false;
     running = false;
   }
 
-  window.addEventListener('load', async () => {
-    await sleep(350);
-    runScript();
+  runBtn.addEventListener('click', () => { if (!running) runAgent(); });
+
+  // ====== LANGUAGE SWITCH ======
+  /**
+   * Apply a language to every translatable element and dynamic block on the page.
+   * @param {string} next - Language code ("en" or "vi").
+   * @param {boolean} [restartAgent=true] - Replay the agent console in the new language.
+   * @returns {void}
+   */
+  function setLang(next, restartAgent = true) {
+    if (!SUPPORTED_LANGS.includes(next)) next = DEFAULT_LANG;
+    lang = next;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage blocked: choice lasts this visit only */ }
+
+    document.documentElement.lang = lang;
+    document.title = t('meta.title');
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+    document.querySelectorAll('.lang-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+
+    document.getElementById('typedWord').textContent = TYPED_WORDS[lang][0];
+    renderYears();
+    renderSkills();
+    renderStack();
+    if (!running) runLbl.textContent = consoleState === 'done' ? t('con.replay') : t('con.run');
+    renderMetrics();
+    if (restartAgent && (running || consoleState === 'done')) runAgent();
+  }
+
+  document.querySelectorAll('.lang-switch button').forEach(b => {
+    b.addEventListener('click', () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang); });
   });
 
-  runBtn.addEventListener('click', () => {
-    if (running) return;
-    runScript();
-  });
+  setLang(lang, false);
+  window.addEventListener('load', () => { setTimeout(() => { if (consoleState === 'idle') runAgent(); }, 400); });
 
   // ====== SCROLL REVEAL ======
-  (function() {
+  (function () {
     const targets = document.querySelectorAll('.reveal, .reveal-stagger');
-    if (!('IntersectionObserver' in window) || targets.length === 0) {
-      targets.forEach(t => t.classList.add('in'));
-      return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, {
-      threshold: 0.12,
-      rootMargin: '0px 0px -8% 0px'
-    });
-    targets.forEach(t => io.observe(t));
+    if (!('IntersectionObserver' in window)) { targets.forEach(el => el.classList.add('in')); return; }
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: .1, rootMargin: '0px 0px -8% 0px' });
+    targets.forEach(el => io.observe(el));
   })();
 
   // ====== SCROLL SPY ======
-  (function() {
-    const navLinks = Array.from(document.querySelectorAll('.nav a[href^="#"]'));
-    const entries = [];
-    navLinks.forEach(link => {
-      const id = link.getAttribute('href').slice(1);
-      const sec = document.getElementById(id);
-      if (sec) entries.push({ link, sec });
-    });
-    if (entries.length === 0) return;
+  (function () {
+    const links = Array.from(document.querySelectorAll('.nav a[href^="#"]'));
+    const entries = links.map(link => ({ link, sec: document.getElementById(link.getAttribute('href').slice(1)) })).filter(e => e.sec);
 
-    let activeLink = null;
-    function setActive(link) {
-      if (activeLink === link) return;
-      navLinks.forEach(l => l.classList.remove('active'));
-      if (link) link.classList.add('active');
-      activeLink = link;
-    }
-
-    function absTop(el) {
-      return el.getBoundingClientRect().top + window.scrollY;
-    }
-
-    const refOffset = 120; // header + buffer
+    /**
+     * Mark the nav link whose section is currently under the top bar.
+     * @returns {void}
+     */
     function update() {
       const y = window.scrollY;
-      const docH = document.documentElement.scrollHeight;
-      const winH = window.innerHeight;
-
-      // Near bottom — force last nav
-      if (y + winH >= docH - 60) {
-        setActive(entries[entries.length - 1].link);
-        return;
+      let current = entries[0];
+      if (y + window.innerHeight >= document.documentElement.scrollHeight - 60) {
+        current = entries[entries.length - 1];
+      } else {
+        for (const e of entries) if (e.sec.getBoundingClientRect().top + y <= y + 120) current = e;
       }
-      // Near top — default to first
-      if (y < 40) {
-        setActive(entries[0].link);
-        return;
-      }
-      const probe = y + refOffset;
-      let current = entries[0].link;
-      for (const e of entries) {
-        if (absTop(e.sec) <= probe) current = e.link;
-      }
-      setActive(current);
+      links.forEach(l => l.classList.toggle('active', l === current.link));
     }
 
     let ticking = false;
     window.addEventListener('scroll', () => {
-      if (!ticking) {
-        requestAnimationFrame(() => { update(); ticking = false; });
-        ticking = true;
-      }
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { update(); ticking = false; });
     }, { passive: true });
     window.addEventListener('resize', update);
     update();
